@@ -2,6 +2,7 @@ import importlib
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -80,7 +81,7 @@ class ValidationSweepTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "dimensions"):
                 sweep.sweep_validation(cases)
 
-    def test_writes_validation_first_and_preserves_test_results_in_json(self):
+    def test_writes_comparison_first_and_preserves_sweeps_in_json(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             validation = sweep.sweep_validation(self.make_cases(root))
@@ -88,15 +89,95 @@ class ValidationSweepTests(unittest.TestCase):
                 "fraction": 0.0003, "aul_average_px": 176,
                 **{f"{criterion}_lost": 0 for criterion in sweep.CRITERIA},
             }]
+            comparison = {"results": [{
+                "fraction": fraction,
+                "criteria": [{"criterion": "Presence", "detection_rate": "0.959 ± 0.013",
+                              "fp_per_image": None, "fp_per_normal_image": "0.170 ± 0.084"}],
+            } for fraction in sweep.COMPARISON_FRACTIONS]}
             with patch.object(sweep, "SCRIPT_DIR", root):
-                sweep.write_markdown(results, 589926, "snapshot", 5, validation)
-                sweep.write_json(results, 589926, "snapshot", 5, validation)
+                sweep.write_markdown(results, 589926, "snapshot", 5, validation, comparison)
+                sweep.write_json(results, 589926, "snapshot", 5, validation, comparison)
             text = (root / "noise_floor_analysis.md").read_text()
+            self.assertLess(text.index("| Criterion"), text.index("## Out-of-fold validation"))
+            self.assertLess(text.index("## Out-of-fold validation"), text.index("| Fraction"))
             self.assertLess(text.index("| Fraction"), text.index("## Existing internal test sweep"))
+            self.assertIn("| Presence | 0.959 ± 0.013 | N/A | 0.170 ± 0.084 |", text)
+            self.assertIn("test-informed, not independent validation", text)
             self.assertIn("| 0.00030 | 176 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |", text)
             payload = json.loads((root / "noise_floor_analysis.json").read_text())
             self.assertEqual(payload["results"], results)
             self.assertEqual(payload["validation"], validation)
+            self.assertEqual(payload["test_comparison"], comparison)
+
+
+class TestComparisonTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = []
+        for fold in range(5):
+            for index in range(147):
+                row = dict(
+                    experiment_name="data_efficiency", evaluation_split="test",
+                    training_set_size=588, checkpoint="final", epoch=150,
+                    fold=fold, seed=42, encoder="nnunet", configuration_id=str(fold),
+                    image_id=str(index), prediction_path=f"predictions/{fold}/{index}.png",
+                    mass_present=index < 127,
+                    pathology="malignant" if index < 87 else "benign" if index < 127 else "normal",
+                    triage_detection_flag=index < 127,
+                )
+                for _, flag, fp in sweep.REPORT.DETECTION_CRITERIA:
+                    row[flag] = True if index < 127 else None
+                    row[fp] = 0
+                self.rows.append(SimpleNamespace(**row))
+        self.cases = [{"image_id": str(index)} for index in range(147)]
+
+    def evaluate(self, config, case):
+        self.assertEqual(config["prediction_directory"], sweep.PROJECT_ROOT / "predictions" / str(config["fold"]))
+        row = vars(self.rows[config["fold"] * 147 + int(case["image_id"])]).copy()
+        if sweep.builder.MIN_PRED_AREA_FRACTION == 0.0002 and not row["mass_present"]:
+            row["triage_detection_flag"] = config["fold"] > 0
+            for _, _, fp in sweep.REPORT.DETECTION_CRITERIA:
+                row[fp] = 2 if config["fold"] > 0 else 0
+        return row
+
+    def test_selection_aggregation_and_restoration(self):
+        excluded = SimpleNamespace(**{**vars(self.rows[0]), "checkpoint": "best"})
+        original = sweep.builder.MIN_PRED_AREA_FRACTION
+        with patch.object(sweep.builder, "load_test_cases", return_value=self.cases), patch.object(
+            sweep.builder, "evaluate_case", side_effect=self.evaluate,
+        ) as evaluate:
+            comparison = sweep.compare_test_floors([*self.rows, excluded])
+        self.assertEqual(evaluate.call_count, 1470)
+        self.assertEqual(sweep.builder.MIN_PRED_AREA_FRACTION, original)
+        self.assertEqual(comparison["row_count"], 735)
+        baseline, candidate = comparison["results"]
+        self.assertEqual(baseline["criteria"][0]["fp_per_normal_image"], "0.000 ± 0.000")
+        self.assertEqual(candidate["criteria"][0]["fp_per_normal_image"], "0.800 ± 0.447")
+        self.assertIsNone(candidate["criteria"][0]["fp_per_image"])
+        self.assertEqual(len(candidate["criteria"]), 7)
+        for criterion in candidate["criteria"][1:]:
+            self.assertEqual(criterion["detection_rate"], "1.000 ± 0.000")
+            self.assertEqual(criterion["fp_per_image"], "0.218 ± 0.122")
+
+    def test_every_baseline_field_is_checked_and_floor_restored_on_failure(self):
+        fields = ["triage_detection_flag"]
+        fields.extend(field for _, flag, fp in sweep.REPORT.DETECTION_CRITERIA for field in (flag, fp))
+        original = sweep.builder.MIN_PRED_AREA_FRACTION
+        for field in fields:
+            with self.subTest(field=field):
+                def mismatch(config, case):
+                    row = self.evaluate(config, case)
+                    row[field] = 99
+                    return row
+                with patch.object(sweep.builder, "load_test_cases", return_value=self.cases), patch.object(
+                    sweep.builder, "evaluate_case", side_effect=mismatch,
+                ), self.assertRaisesRegex(AssertionError, field):
+                    sweep.compare_test_floors(self.rows)
+                self.assertEqual(sweep.builder.MIN_PRED_AREA_FRACTION, original)
+
+    def test_rejects_incomplete_cohort(self):
+        with patch.object(sweep.builder, "load_test_cases", return_value=self.cases):
+            with self.assertRaisesRegex(ValueError, "cohort"):
+                sweep.compare_test_floors(self.rows[:-1])
 
 
 class ValidationInputTests(unittest.TestCase):

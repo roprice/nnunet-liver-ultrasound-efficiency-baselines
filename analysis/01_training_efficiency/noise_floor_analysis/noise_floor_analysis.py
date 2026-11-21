@@ -8,14 +8,17 @@ Output:
     analysis/01_training_efficiency/noise_floor_analysis/noise_floor_analysis.json
 """
 
+import importlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
 from skimage.measure import label
 
 from analysis.predictions_dataset.constants import MIN_PRED_AREA_FRACTION
+from analysis.predictions_dataset import build_predictions_dataset as builder
 from analysis.predictions_dataset.load_predictions_dataset import (
     load_predictions_dataset,
 )
@@ -30,6 +33,8 @@ MANIFEST_PATH = (
 VALIDATION_ARCHIVE = PROJECT_ROOT / "archives/02_data_efficiency"
 VALIDATION_DATASET = "Dataset001_AUL"
 VALIDATION_TRAINER = "nnUNetTrainer_dataSubsets_Seed42"
+REPORT = importlib.import_module("analysis.02_data_efficiency.detection_rates.detection_rates")
+COMPARISON_FRACTIONS = [0.0003, 0.0002]
 
 EXPERIMENT_NAME = "training_efficiency"
 EVALUATION_SPLIT = "test"
@@ -229,6 +234,82 @@ def sweep_validation(cases):
     }
 
 
+def compare_test_floors(data_rows):
+    rows = [row for row in data_rows
+            if row.experiment_name == "data_efficiency"
+            and row.evaluation_split == "test"
+            and row.training_set_size == 588 and row.checkpoint == "final"]
+    cases = {case["image_id"]: case for case in builder.load_test_cases(VALIDATION_ARCHIVE)}
+    if {row.fold for row in rows} != set(REPORT.FOLDS):
+        raise ValueError("Comparison requires folds 0-4")
+    for fold in REPORT.FOLDS:
+        group = [row for row in rows if row.fold == fold]
+        if (len(group) != 147 or {row.image_id for row in group} != set(cases)
+                or len(REPORT.cohort_rows(group, "malignant")) != 87
+                or len(REPORT.cohort_rows(group, "benign")) != 40
+                or sum(not row.mass_present for row in group) != 20
+                or {row.epoch for row in group} != {150}
+                or len({row.configuration_id for row in group}) != 1):
+            raise ValueError(f"Unexpected comparison cohort or checkpoint in fold {fold}")
+    criteria = [("Presence", "triage_detection_flag", None)]
+    labels = {field: CRITERION_LABELS[key] for key, field in BASELINE_FIELDS.items()}
+    criteria.extend((labels[flag], flag, fp) for _, flag, fp in REPORT.DETECTION_CRITERIA)
+    fields = [field for _, flag, fp in criteria for field in (flag, fp) if field]
+    results = []
+    original_floor = builder.MIN_PRED_AREA_FRACTION
+    try:
+        for fraction in dict.fromkeys([MIN_PRED_AREA_FRACTION, *COMPARISON_FRACTIONS]):
+            builder.MIN_PRED_AREA_FRACTION = fraction
+            evaluated = []
+            for old in rows:
+                config = {field: getattr(old, field) for field in (
+                    "experiment_name", "evaluation_split", "configuration_id",
+                    "training_set_size", "seed", "fold", "epoch", "checkpoint", "encoder",
+                )}
+                config["prediction_directory"] = (PROJECT_ROOT / old.prediction_path).parent
+                new = builder.evaluate_case(config, cases[old.image_id])
+                if fraction == MIN_PRED_AREA_FRACTION:
+                    for field in fields:
+                        if new[field] != getattr(old, field):
+                            raise AssertionError(
+                                f"Comparison baseline mismatch: {old.configuration_id}, "
+                                f"{old.image_id}, {field}"
+                            )
+                evaluated.append(SimpleNamespace(**new))
+            if fraction not in COMPARISON_FRACTIONS:
+                continue
+            malignant = REPORT.cohort_rows(evaluated, "malignant")
+            normal = [row for row in evaluated if not row.mass_present]
+            fp_normal = REPORT.detection_cell(normal, "triage_detection_flag")
+            results.append({
+                "fraction": fraction,
+                "criteria": [{
+                    "criterion": name,
+                    "detection_rate": REPORT.detection_cell(malignant, flag),
+                    "fp_per_image": REPORT.fp_per_image_cell(evaluated, fp) if fp else None,
+                    "fp_per_normal_image": fp_normal,
+                } for name, flag, fp in criteria],
+            })
+    finally:
+        builder.MIN_PRED_AREA_FRACTION = original_floor
+    return {
+        "experiment_name": "data_efficiency", "evaluation_split": "test",
+        "training_set_size": 588, "checkpoint": "final", "epochs": 150,
+        "fold_count": 5, "row_count": len(rows),
+        "images_per_fold": 147, "malignant_per_fold": 87,
+        "benign_per_fold": 40, "normal_per_fold": 20,
+        "baseline_verified_fraction": MIN_PRED_AREA_FRACTION,
+        "aggregation": "Mean ± sample SD across five folds",
+        "denominators": {
+            "detection_rate": "87 malignant images per fold",
+            "fp_per_image": "147 test images per fold (malignant, benign and normal)",
+            "fp_per_normal_image": "20 normal images per fold; fraction with any retained mass prediction",
+        },
+        "interpretation": "Test-informed comparison, not independent validation of floor selection.",
+        "results": sorted(results, key=lambda result: COMPARISON_FRACTIONS.index(result["fraction"])),
+    }
+
+
 def main():
     data = load_predictions_dataset()
     with open(MANIFEST_PATH) as file:
@@ -296,15 +377,44 @@ def main():
             + ", ".join(f"{criterion}={lost[criterion]}" for criterion in CRITERIA)
         )
 
+    comparison = compare_test_floors(data.rows)
     validation = sweep_validation(load_validation_cases())
-    write_markdown(results, mean_area, data.snapshot_id, manifest["schema_version"], validation)
-    write_json(results, mean_area, data.snapshot_id, manifest["schema_version"], validation)
+    write_markdown(results, mean_area, data.snapshot_id, manifest["schema_version"], validation, comparison)
+    write_json(results, mean_area, data.snapshot_id, manifest["schema_version"], validation, comparison)
 
 
-def write_markdown(results, mean_area, snapshot_id, schema_version, validation):
+def write_markdown(results, mean_area, snapshot_id, schema_version, validation, comparison):
     """Write the sweep table with the notes below it."""
     lines = [
         "# Relative noise-floor sweep",
+        "",
+        "## Full-data malignant test comparison (Experiment 02, final 150 epochs)",
+        "",
+        "Training-set size 588; the same 147 test images are evaluated by each of five fold models "
+        "(735 rows). Values are mean ± sample SD across five folds. Detection uses 87 malignant "
+        "images per fold; localization FP/image counts uncredited components across all 147 "
+        "test images (87 malignant, 40 benign, 20 normal). FP/normal image is the fraction of "
+        "20 normal images with any retained mass prediction, shared by all criteria. "
+        "Presence FP/image is N/A.",
+        "",
+        "This comparison is test-informed, not independent validation of floor selection. "
+        "The following sweeps provide context for the candidate floors.",
+        "",
+        "| Criterion | " + " | ".join(
+            f"{metric} ({result['fraction']:.4f})"
+            for result in comparison["results"]
+            for metric in ("Detection rate", "FP/image", "FP/normal image")
+        ) + " |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for index, criterion in enumerate(comparison["results"][0]["criteria"]):
+        cells = [criterion["criterion"]]
+        for result in comparison["results"]:
+            cells.extend(result["criteria"][index][field] or "N/A" for field in (
+                "detection_rate", "fp_per_image", "fp_per_normal_image",
+            ))
+        lines.append("| " + " | ".join(cells) + " |")
+    lines.extend([
         "",
         "## Out-of-fold validation sweep (150 epochs, full development pool)",
         "",
@@ -316,7 +426,7 @@ def write_markdown(results, mean_area, snapshot_id, schema_version, validation):
         "| Centroid 1.0 lost | Overlap >0 lost | Overlap >0.2 lost | Overlap >0.5 lost "
         "| Normal FP images | Normal FP components |",
         "|------:|------:|------:|------:|------:|------:|------:|------:|------:|------:|------:|",
-    ]
+    ])
     for result in validation["results"]:
         values = [result[f"{criterion}_lost"] for criterion in CRITERIA]
         values.extend([result["normal_fp_images"], result["normal_fp_components"]])
@@ -373,7 +483,7 @@ def write_markdown(results, mean_area, snapshot_id, schema_version, validation):
     print(f"Wrote {out}")
 
 
-def write_json(results, mean_area, snapshot_id, schema_version, validation):
+def write_json(results, mean_area, snapshot_id, schema_version, validation, comparison):
     """Write the machine-readable sweep results."""
     payload = {
         "dataset_snapshot": snapshot_id,
@@ -388,6 +498,7 @@ def write_json(results, mean_area, snapshot_id, schema_version, validation):
         "criteria": CRITERIA,
         "results": results,
         "validation": validation,
+        "test_comparison": comparison,
     }
     out = SCRIPT_DIR / "noise_floor_analysis.json"
     out.write_text(json.dumps(payload, indent=2))

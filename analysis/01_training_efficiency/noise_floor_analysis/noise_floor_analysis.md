@@ -1,5 +1,21 @@
 # Relative noise-floor sweep
 
+## Full-data malignant test comparison (Experiment 02, final 150 epochs)
+
+Training-set size 588; the same 147 test images are evaluated by each of five fold models (735 rows). Values are mean ± sample SD across five folds. Detection uses 87 malignant images per fold; localization FP/image counts uncredited components across all 147 test images (87 malignant, 40 benign, 20 normal). FP/normal image is the fraction of 20 normal images with any retained mass prediction, shared by all criteria. Presence FP/image is N/A.
+
+This comparison is test-informed, not independent validation of floor selection. The following sweeps provide context for the candidate floors.
+
+| Criterion | Detection rate (0.0003) | FP/image (0.0003) | FP/normal image (0.0003) | Detection rate (0.0002) | FP/image (0.0002) | FP/normal image (0.0002) |
+|---|---|---|---|---|---|---|
+| Presence | 0.956 ± 0.010 | N/A | 0.150 ± 0.100 | 0.959 ± 0.013 | N/A | 0.170 ± 0.084 |
+| Overlap >0 | 0.940 ± 0.015 | 0.107 ± 0.038 | 0.150 ± 0.100 | 0.940 ± 0.015 | 0.120 ± 0.031 | 0.170 ± 0.084 |
+| Overlap >0.2 | 0.899 ± 0.015 | 0.177 ± 0.043 | 0.150 ± 0.100 | 0.899 ± 0.015 | 0.190 ± 0.039 | 0.170 ± 0.084 |
+| Overlap >0.5 | 0.802 ± 0.019 | 0.263 ± 0.046 | 0.150 ± 0.100 | 0.802 ± 0.019 | 0.278 ± 0.045 | 0.170 ± 0.084 |
+| Centroid 0.25 | 0.851 ± 0.022 | 0.214 ± 0.043 | 0.150 ± 0.100 | 0.851 ± 0.022 | 0.227 ± 0.040 | 0.170 ± 0.084 |
+| Centroid 0.5 | 0.910 ± 0.015 | 0.140 ± 0.034 | 0.150 ± 0.100 | 0.910 ± 0.015 | 0.152 ± 0.031 | 0.170 ± 0.084 |
+| Centroid 1.0 | 0.936 ± 0.010 | 0.105 ± 0.035 | 0.150 ± 0.100 | 0.936 ± 0.010 | 0.116 ± 0.030 | 0.170 ± 0.084 |
+
 ## Out-of-fold validation sweep (150 epochs, full development pool)
 
 Experiment 02 final-checkpoint predictions for 588 development images (508 mass-present, 80 normal), each evaluated only by its held-out fold model.

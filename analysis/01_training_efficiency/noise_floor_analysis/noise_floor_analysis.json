@@ -194,5 +194,122 @@
         "aul_average_px": 301
       }
     ]
+  },
+  "test_comparison": {
+    "experiment_name": "data_efficiency",
+    "evaluation_split": "test",
+    "training_set_size": 588,
+    "checkpoint": "final",
+    "epochs": 150,
+    "fold_count": 5,
+    "row_count": 735,
+    "images_per_fold": 147,
+    "malignant_per_fold": 87,
+    "benign_per_fold": 40,
+    "normal_per_fold": 20,
+    "baseline_verified_fraction": 0.0003,
+    "aggregation": "Mean \u00b1 sample SD across five folds",
+    "denominators": {
+      "detection_rate": "87 malignant images per fold",
+      "fp_per_image": "147 test images per fold (malignant, benign and normal)",
+      "fp_per_normal_image": "20 normal images per fold; fraction with any retained mass prediction"
+    },
+    "interpretation": "Test-informed comparison, not independent validation of floor selection.",
+    "results": [
+      {
+        "fraction": 0.0003,
+        "criteria": [
+          {
+            "criterion": "Presence",
+            "detection_rate": "0.956 \u00b1 0.010",
+            "fp_per_image": null,
+            "fp_per_normal_image": "0.150 \u00b1 0.100"
+          },
+          {
+            "criterion": "Overlap >0",
+            "detection_rate": "0.940 \u00b1 0.015",
+            "fp_per_image": "0.107 \u00b1 0.038",
+            "fp_per_normal_image": "0.150 \u00b1 0.100"
+          },
+          {
+            "criterion": "Overlap >0.2",
+            "detection_rate": "0.899 \u00b1 0.015",
+            "fp_per_image": "0.177 \u00b1 0.043",
+            "fp_per_normal_image": "0.150 \u00b1 0.100"
+          },
+          {
+            "criterion": "Overlap >0.5",
+            "detection_rate": "0.802 \u00b1 0.019",
+            "fp_per_image": "0.263 \u00b1 0.046",
+            "fp_per_normal_image": "0.150 \u00b1 0.100"
+          },
+          {
+            "criterion": "Centroid 0.25",
+            "detection_rate": "0.851 \u00b1 0.022",
+            "fp_per_image": "0.214 \u00b1 0.043",
+            "fp_per_normal_image": "0.150 \u00b1 0.100"
+          },
+          {
+            "criterion": "Centroid 0.5",
+            "detection_rate": "0.910 \u00b1 0.015",
+            "fp_per_image": "0.140 \u00b1 0.034",
+            "fp_per_normal_image": "0.150 \u00b1 0.100"
+          },
+          {
+            "criterion": "Centroid 1.0",
+            "detection_rate": "0.936 \u00b1 0.010",
+            "fp_per_image": "0.105 \u00b1 0.035",
+            "fp_per_normal_image": "0.150 \u00b1 0.100"
+          }
+        ]
+      },
+      {
+        "fraction": 0.0002,
+        "criteria": [
+          {
+            "criterion": "Presence",
+            "detection_rate": "0.959 \u00b1 0.013",
+            "fp_per_image": null,
+            "fp_per_normal_image": "0.170 \u00b1 0.084"
+          },
+          {
+            "criterion": "Overlap >0",
+            "detection_rate": "0.940 \u00b1 0.015",
+            "fp_per_image": "0.120 \u00b1 0.031",
+            "fp_per_normal_image": "0.170 \u00b1 0.084"
+          },
+          {
+            "criterion": "Overlap >0.2",
+            "detection_rate": "0.899 \u00b1 0.015",
+            "fp_per_image": "0.190 \u00b1 0.039",
+            "fp_per_normal_image": "0.170 \u00b1 0.084"
+          },
+          {
+            "criterion": "Overlap >0.5",
+            "detection_rate": "0.802 \u00b1 0.019",
+            "fp_per_image": "0.278 \u00b1 0.045",
+            "fp_per_normal_image": "0.170 \u00b1 0.084"
+          },
+          {
+            "criterion": "Centroid 0.25",
+            "detection_rate": "0.851 \u00b1 0.022",
+            "fp_per_image": "0.227 \u00b1 0.040",
+            "fp_per_normal_image": "0.170 \u00b1 0.084"
+          },
+          {
+            "criterion": "Centroid 0.5",
+            "detection_rate": "0.910 \u00b1 0.015",
+            "fp_per_image": "0.152 \u00b1 0.031",
+            "fp_per_normal_image": "0.170 \u00b1 0.084"
+          },
+          {
+            "criterion": "Centroid 1.0",
+            "detection_rate": "0.936 \u00b1 0.010",
+            "fp_per_image": "0.116 \u00b1 0.030",
+            "fp_per_normal_image": "0.170 \u00b1 0.084"
+          }
+        ]
+      }
+    ]
   }
 }
