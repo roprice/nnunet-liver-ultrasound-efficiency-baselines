@@ -1,5 +1,13 @@
 # Study log
 
+## 2026-11-20
+_Estimated development effort: 12 through today, 191 total_
+
+We re-evaluated the noise floor selection method by evaluating how well it performed for internal validation predictions.
+
+A sweep of values found that 0.0002 has some benefits versus 0.0003; it preserves a few more detections. However, in a subsequent analysis of internal test prediction data, it increased false positive rate without improving localization rates. Therefore we continue to use 0.0003 - not because it is necessarily the best but because our analysis showed no clear advantage to switching to the other prime candidate, 0.0002.
+
+We include the analysis in the repo: `analysis/01_training_efficiency/noise_floor_analysis/noise_floor_analysis.md`.
 
 ## 2026-11-14
 _Estimated development effort: 12 through today, 191 total_

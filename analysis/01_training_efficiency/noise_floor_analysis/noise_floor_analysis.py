@@ -19,6 +19,7 @@ from analysis.predictions_dataset.constants import MIN_PRED_AREA_FRACTION
 from analysis.predictions_dataset.load_predictions_dataset import (
     load_predictions_dataset,
 )
+from experiments.prepare_data.aul_splits import folds_for_scale
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent.parent.parent
@@ -26,6 +27,9 @@ MANIFEST_PATH = (
     SCRIPT_DIR.parent.parent / "predictions_dataset"
     / "predictions_dataset_manifest.json"
 )
+VALIDATION_ARCHIVE = PROJECT_ROOT / "archives/02_data_efficiency"
+VALIDATION_DATASET = "Dataset001_AUL"
+VALIDATION_TRAINER = "nnUNetTrainer_dataSubsets_Seed42"
 
 EXPERIMENT_NAME = "training_efficiency"
 EVALUATION_SPLIT = "test"
@@ -130,6 +134,101 @@ def load_mass_masks(row):
     return pred == MASS_VALUE, ref == MASS_VALUE
 
 
+def load_validation_cases(archive=VALIDATION_ARCHIVE):
+    """Locate each development image's held-out final-150 prediction."""
+    raw = archive / "nnUNet_raw" / VALIDATION_DATASET
+    mapping = json.loads((raw / "case_mapping.json").read_text())
+    splits_path = archive / "nnUNet_preprocessed" / VALIDATION_DATASET / "splits_final.json"
+    splits = json.loads(splits_path.read_text())
+    if splits != folds_for_scale(mapping, 588):
+        raise ValueError("Validation splits do not match the full-pool fold assignments")
+    entries = {entry["case_name"]: entry for entry in mapping}
+    model = archive / "nnUNet_results" / VALIDATION_DATASET / (
+        f"{VALIDATION_TRAINER}__nnUNetPlans__2d"
+    )
+    cases = []
+    for fold, split in enumerate(splits):
+        fold_dir = model / f"fold_{fold}"
+        metadata = json.loads((fold_dir / "checkpoint_metadata.json").read_text())
+        checkpoint = metadata["checkpoints"]["checkpoint_final.pth"]
+        if (checkpoint["current_epoch"] != 150 or checkpoint["fold"] != fold
+                or checkpoint["trainer_name"] != VALIDATION_TRAINER):
+            raise ValueError(f"Unexpected validation checkpoint in {fold_dir}")
+        predictions = fold_dir / "validation"
+        if {path.stem for path in predictions.glob("*.png")} != set(split["val"]):
+            raise ValueError(f"Validation masks do not match held-out cases in {predictions}")
+        for image_id in split["val"]:
+            reference = raw / "labelsTr" / f"{image_id}.png"
+            if not reference.is_file():
+                raise FileNotFoundError(reference)
+            cases.append({
+                "image_id": image_id,
+                "fold": fold,
+                "mass_present": entries[image_id]["category"] != "Normal",
+                "prediction_path": predictions / f"{image_id}.png",
+                "reference_path": reference,
+            })
+    return cases
+
+
+def sweep_validation(cases):
+    """Compare candidate floors to unfiltered out-of-fold predictions."""
+    results = [
+        {
+            "fraction": fraction,
+            **{f"{criterion}_lost": 0 for criterion in CRITERIA},
+            "normal_fp_images": 0,
+            "normal_fp_components": 0,
+        }
+        for fraction in [0.0, *FRACTIONS]
+    ]
+    baseline_detected = {criterion: 0 for criterion in CRITERIA}
+    total_area = 0
+    for case in cases:
+        with Image.open(case["prediction_path"]) as image:
+            prediction = np.asarray(image) == MASS_VALUE
+        with Image.open(case["reference_path"]) as image:
+            reference = np.asarray(image) == MASS_VALUE
+        if prediction.ndim != 2 or prediction.shape != reference.shape:
+            raise ValueError(f"Invalid validation mask dimensions for {case['image_id']}")
+        if bool(reference.any()) != case["mass_present"]:
+            raise ValueError(f"Reference mass presence disagrees with mapping for {case['image_id']}")
+        total_area += prediction.size
+        baseline = detection_results(reference, prediction)
+        if case["mass_present"]:
+            for criterion in CRITERIA:
+                baseline_detected[criterion] += int(baseline[criterion])
+        for result in results:
+            retained = retained_mass_mask(prediction, result["fraction"])
+            if case["mass_present"]:
+                detections = detection_results(reference, retained)
+                for criterion in CRITERIA:
+                    result[f"{criterion}_lost"] += int(
+                        baseline[criterion] and not detections[criterion]
+                    )
+            else:
+                components = int(label(retained, connectivity=CONNECTIVITY).max())
+                result["normal_fp_images"] += int(components > 0)
+                result["normal_fp_components"] += components
+    mean_area = round(total_area / len(cases))
+    for result in results:
+        result["aul_average_px"] = int(result["fraction"] * mean_area)
+    return {
+        "source_archive": str(VALIDATION_ARCHIVE.relative_to(PROJECT_ROOT)),
+        "dataset": VALIDATION_DATASET,
+        "trainer": VALIDATION_TRAINER,
+        "checkpoint": "checkpoint_final.pth",
+        "epochs": 150,
+        "image_count": len(cases),
+        "mass_present_count": sum(case["mass_present"] for case in cases),
+        "normal_count": sum(not case["mass_present"] for case in cases),
+        "aul_mean_area_px": mean_area,
+        "baseline_floor_fraction": 0.0,
+        "baseline_detected": baseline_detected,
+        "results": results,
+    }
+
+
 def main():
     data = load_predictions_dataset()
     with open(MANIFEST_PATH) as file:
@@ -197,21 +296,60 @@ def main():
             + ", ".join(f"{criterion}={lost[criterion]}" for criterion in CRITERIA)
         )
 
-    write_markdown(results, mean_area, data.snapshot_id, manifest["schema_version"])
-    write_json(results, mean_area, data.snapshot_id, manifest["schema_version"])
+    validation = sweep_validation(load_validation_cases())
+    write_markdown(results, mean_area, data.snapshot_id, manifest["schema_version"], validation)
+    write_json(results, mean_area, data.snapshot_id, manifest["schema_version"], validation)
 
 
-def write_markdown(results, mean_area, snapshot_id, schema_version):
+def write_markdown(results, mean_area, snapshot_id, schema_version, validation):
     """Write the sweep table with the notes below it."""
     lines = [
         "# Relative noise-floor sweep",
+        "",
+        "## Out-of-fold validation sweep (150 epochs, full development pool)",
+        "",
+        f"Experiment 02 final-checkpoint predictions for {validation['image_count']} "
+        f"development images ({validation['mass_present_count']} mass-present, "
+        f"{validation['normal_count']} normal), each evaluated only by its held-out fold model.",
+        "",
+        "| Fraction | AUL average (px) | Triage lost | Centroid 0.25 lost | Centroid 0.5 lost "
+        "| Centroid 1.0 lost | Overlap >0 lost | Overlap >0.2 lost | Overlap >0.5 lost "
+        "| Normal FP images | Normal FP components |",
+        "|------:|------:|------:|------:|------:|------:|------:|------:|------:|------:|------:|",
+    ]
+    for result in validation["results"]:
+        values = [result[f"{criterion}_lost"] for criterion in CRITERIA]
+        values.extend([result["normal_fp_images"], result["normal_fp_components"]])
+        lines.append(
+            f"| {result['fraction']:.5f} | {result['aul_average_px']} | "
+            + " | ".join(str(value) for value in values) + " |"
+        )
+    lines.extend([
+        "",
+        "Lost counts are unique mass-present images detected without filtering but missed "
+        "at the candidate floor, per criterion. Normal FP images counts normal images with "
+        "any retained mass prediction; normal FP components counts all retained mass "
+        "components on those images. Lower FP counts indicate greater false-positive removal.",
+        "",
+        "Unfiltered detections: " + ", ".join(
+            f"{CRITERION_LABELS[criterion]} {validation['baseline_detected'][criterion]}"
+            f"/{validation['mass_present_count']}"
+            for criterion in CRITERIA
+        ) + ".",
+        "",
+        "The AUL-average column uses the mean development-image area of "
+        f"{validation['aul_mean_area_px']:,} px. Filtering uses each image's actual area, "
+        "with the pixel threshold rounded down and 8-connected components at or above "
+        "that threshold retained. This sweep does not change the selected floor.",
+        "",
+        "## Existing internal test sweep",
         "",
         f"Dataset snapshot `{snapshot_id}` (schema version {schema_version}).",
         "",
         "| Fraction | AUL average (px) | Triage | Centroid 0.25 | Centroid 0.5 "
         "| Centroid 1.0 | Overlap >0 | Overlap >0.2 | Overlap >0.5 |",
         "|------:|------:|------:|------:|------:|------:|------:|------:|------:|",
-    ]
+    ])
     for result in results:
         values = [result[f"{criterion}_lost"] for criterion in CRITERIA]
         lines.append(
@@ -235,7 +373,7 @@ def write_markdown(results, mean_area, snapshot_id, schema_version):
     print(f"Wrote {out}")
 
 
-def write_json(results, mean_area, snapshot_id, schema_version):
+def write_json(results, mean_area, snapshot_id, schema_version, validation):
     """Write the machine-readable sweep results."""
     payload = {
         "dataset_snapshot": snapshot_id,
@@ -249,6 +387,7 @@ def write_json(results, mean_area, snapshot_id, schema_version):
         "baseline_floor_fraction": MIN_PRED_AREA_FRACTION,
         "criteria": CRITERIA,
         "results": results,
+        "validation": validation,
     }
     out = SCRIPT_DIR / "noise_floor_analysis.json"
     out.write_text(json.dumps(payload, indent=2))
