@@ -1,4 +1,37 @@
 # Study log
+## 2026-11-23
+_Estimated development effort: 5 through today, 202 total_
+
+After concluding primary analysis, we decided  to run an additional ablation post hoc: experiment 07 - data efficiency ensembling. It is essentially an ensembling ablation of experiment 02, with experiment 05’s inference tracking setup. Thus will contain 4 ensembled models one for each nested training set size.
+
+The purpose is to assess whether ensembling contributes to model performance at various dataset sizes and in exchange for what increase in model footprint and inference speed.
+
+The primary analsysis and its predictions dataset having been frozen, predictions from 07 will not be abstracted to that or any other dataset. Analysis will be performed on predictions results files.
+
+## Prespecification:
+
+For ensemble experiment to be considered a success, at least 7 of the following 12 ensemble malignant-mass metrics must have improvement:
+
+- presence-based detection, 588-image ensemble
+- overlap with IoU >0, 588-image ensemble
+- Centroid deq 1.0, 588-image ensemble
+- presence-based detection, 294-image ensemble
+- overlap with IoU >0, 294-image ensemble
+- Centroid deq 1.0, 294-image ensemble
+- presence-based detection, 147-image ensemble
+- overlap with IoU >0, 147-image ensemble
+- Centroid deq 1.0, 147-image ensemble
+- presence-based detection, 74-image ensemble
+- overlap with IoU >0, 74-image ensemble
+- Centroid deq 1.0, 74-image ensemble
+
+For each metric, net score == detection rate minus false-positive rate on normal images. An improvement is net score that's  at least 0.03 higher than the experiment 02 net score (mean five single-fold models, final checkpoints). The ensemble’s detection rate must also be no lower than its experiment 02 counterpart.
+
+We are not prespecifying a success threshold for either model footprint or inference speed.
+
+We will mention the results in theDiscussion, and possibly in the Abstract and/or Discussion if significant.
+
+
 
 ## 2026-11-23
 _Estimated development effort: 1 through today, 197 total_
