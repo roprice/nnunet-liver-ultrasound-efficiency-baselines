@@ -193,6 +193,408 @@
         "normal_fp_components": 7,
         "aul_average_px": 301
       }
+    ],
+    "selected_floor_normals": [
+      {
+        "image_id": "liver_0509",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0514",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0519",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0524",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0529",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0534",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0539",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0544",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0549",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0554",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0559",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0564",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0569",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0574",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0579",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0584",
+        "fold": 0,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0510",
+        "fold": 1,
+        "flagged": true
+      },
+      {
+        "image_id": "liver_0515",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0520",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0525",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0530",
+        "fold": 1,
+        "flagged": true
+      },
+      {
+        "image_id": "liver_0535",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0540",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0545",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0550",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0555",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0560",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0565",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0570",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0575",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0580",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0585",
+        "fold": 1,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0511",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0516",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0521",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0526",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0531",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0536",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0541",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0546",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0551",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0556",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0561",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0566",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0571",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0576",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0581",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0586",
+        "fold": 2,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0512",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0517",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0522",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0527",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0532",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0537",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0542",
+        "fold": 3,
+        "flagged": true
+      },
+      {
+        "image_id": "liver_0547",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0552",
+        "fold": 3,
+        "flagged": true
+      },
+      {
+        "image_id": "liver_0557",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0562",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0567",
+        "fold": 3,
+        "flagged": true
+      },
+      {
+        "image_id": "liver_0572",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0577",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0582",
+        "fold": 3,
+        "flagged": true
+      },
+      {
+        "image_id": "liver_0587",
+        "fold": 3,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0513",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0518",
+        "fold": 4,
+        "flagged": true
+      },
+      {
+        "image_id": "liver_0523",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0528",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0533",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0538",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0543",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0548",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0553",
+        "fold": 4,
+        "flagged": true
+      },
+      {
+        "image_id": "liver_0558",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0563",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0568",
+        "fold": 4,
+        "flagged": true
+      },
+      {
+        "image_id": "liver_0573",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0578",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0583",
+        "fold": 4,
+        "flagged": false
+      },
+      {
+        "image_id": "liver_0588",
+        "fold": 4,
+        "flagged": false
+      }
     ]
   },
   "test_comparison": {
@@ -309,6 +711,56 @@
             "fp_per_normal_image": "0.170 \u00b1 0.084"
           }
         ]
+      }
+    ]
+  },
+  "pooled_normal_fp": {
+    "floor_fraction": 0.0003,
+    "test_normal_count": 20,
+    "oof_normal_count": 80,
+    "aggregation": "Per fold (test FPs + that fold's OOF FPs) / (test normals + that fold's OOF normals); mean \u00b1 sample SD across five folds",
+    "test_rate": "0.150 \u00b1 0.100",
+    "pooled_rate": "0.133 \u00b1 0.041",
+    "folds": [
+      {
+        "fold": 0,
+        "test_normal_count": 20,
+        "test_fp_images": 3,
+        "oof_normal_count": 16,
+        "oof_fp_images": 0,
+        "pooled_rate": 0.08333333333333333
+      },
+      {
+        "fold": 1,
+        "test_normal_count": 20,
+        "test_fp_images": 5,
+        "oof_normal_count": 16,
+        "oof_fp_images": 2,
+        "pooled_rate": 0.19444444444444445
+      },
+      {
+        "fold": 2,
+        "test_normal_count": 20,
+        "test_fp_images": 5,
+        "oof_normal_count": 16,
+        "oof_fp_images": 0,
+        "pooled_rate": 0.1388888888888889
+      },
+      {
+        "fold": 3,
+        "test_normal_count": 20,
+        "test_fp_images": 1,
+        "oof_normal_count": 16,
+        "oof_fp_images": 4,
+        "pooled_rate": 0.1388888888888889
+      },
+      {
+        "fold": 4,
+        "test_normal_count": 20,
+        "test_fp_images": 1,
+        "oof_normal_count": 16,
+        "oof_fp_images": 3,
+        "pooled_rate": 0.1111111111111111
       }
     ]
   }

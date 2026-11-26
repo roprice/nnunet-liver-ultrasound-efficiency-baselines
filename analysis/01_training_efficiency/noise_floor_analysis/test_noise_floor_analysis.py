@@ -62,6 +62,8 @@ class ValidationSweepTests(unittest.TestCase):
         self.assertEqual(rows[0.00005]["normal_fp_components"], 1)
         self.assertEqual(rows[0.0002]["normal_fp_images"], 0)
         self.assertEqual(rows[0.0002]["normal_fp_components"], 0)
+        self.assertEqual(validation["selected_floor_normals"],
+                         [{"image_id": "2", "fold": 2, "flagged": False}])
         for criterion in sweep.CRITERIA:
             self.assertEqual(rows[0][f"{criterion}_lost"], 0)
             self.assertEqual(rows[0.0001][f"{criterion}_lost"], 0)
@@ -94,9 +96,15 @@ class ValidationSweepTests(unittest.TestCase):
                 "criteria": [{"criterion": "Presence", "detection_rate": "0.959 ± 0.013",
                               "fp_per_image": None, "fp_per_normal_image": "0.170 ± 0.084"}],
             } for fraction in sweep.COMPARISON_FRACTIONS]}
+            pooled = {
+                "floor_fraction": 0.0003, "test_normal_count": 20, "oof_normal_count": 80,
+                "test_rate": "0.150 ± 0.100", "pooled_rate": "0.133 ± 0.041",
+                "folds": [{"fold": 0, "test_fp_images": 3, "test_normal_count": 20,
+                           "oof_fp_images": 1, "oof_normal_count": 16, "pooled_rate": 4 / 36}],
+            }
             with patch.object(sweep, "SCRIPT_DIR", root):
-                sweep.write_markdown(results, 589926, "snapshot", 5, validation, comparison)
-                sweep.write_json(results, 589926, "snapshot", 5, validation, comparison)
+                sweep.write_markdown(results, 589926, "snapshot", 5, validation, comparison, pooled)
+                sweep.write_json(results, 589926, "snapshot", 5, validation, comparison, pooled)
             text = (root / "noise_floor_analysis.md").read_text()
             self.assertLess(text.index("| Criterion"), text.index("## Out-of-fold validation"))
             self.assertLess(text.index("## Out-of-fold validation"), text.index("| Fraction"))
@@ -104,10 +112,62 @@ class ValidationSweepTests(unittest.TestCase):
             self.assertIn("| Presence | 0.959 ± 0.013 | N/A | 0.170 ± 0.084 |", text)
             self.assertIn("test-informed, not independent validation", text)
             self.assertIn("| 0.00030 | 176 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |", text)
+            self.assertLess(text.index("## Pooled normal FP rate (0.0003 floor, n=100)"),
+                            text.index("## Existing internal test sweep"))
+            self.assertIn("| 0 | 3/20 | 1/16 | 0.111 |", text)
+            self.assertIn("Pooled FP rate: 0.133 ± 0.041", text)
             payload = json.loads((root / "noise_floor_analysis.json").read_text())
             self.assertEqual(payload["results"], results)
             self.assertEqual(payload["validation"], validation)
             self.assertEqual(payload["test_comparison"], comparison)
+            self.assertEqual(payload["pooled_normal_fp"], pooled)
+
+
+class TestPooledNormalFp(unittest.TestCase):
+    def setUp(self):
+        test_flags = {0: 3, 1: 5, 2: 5, 3: 1, 4: 1}
+        self.rows = [SimpleNamespace(
+            experiment_name="data_efficiency", evaluation_split="test",
+            training_set_size=588, checkpoint="final", fold=fold,
+            image_id=f"test_{index}", mass_present=False,
+            triage_detection_flag=index < test_flags[fold],
+        ) for fold in range(5) for index in range(20)]
+        self.rows.append(SimpleNamespace(
+            experiment_name="data_efficiency", evaluation_split="test",
+            training_set_size=588, checkpoint="final", fold=0,
+            image_id="mass", mass_present=True, triage_detection_flag=True,
+        ))
+        oof_flags = {0: 0, 1: 2, 2: 0, 3: 4, 4: 3}
+        self.validation = {"selected_floor_normals": [
+            {"image_id": f"oof_{fold}_{index}", "fold": fold, "flagged": index < oof_flags[fold]}
+            for fold in range(5) for index in range(16)
+        ]}
+
+    def test_pools_each_folds_test_and_out_of_fold_normals(self):
+        pooled = sweep.pooled_normal_fp(self.rows, self.validation)
+        self.assertEqual(pooled["test_normal_count"], 20)
+        self.assertEqual(pooled["oof_normal_count"], 80)
+        self.assertEqual([fold["test_fp_images"] for fold in pooled["folds"]], [3, 5, 5, 1, 1])
+        self.assertEqual([fold["oof_fp_images"] for fold in pooled["folds"]], [0, 2, 0, 4, 3])
+        self.assertEqual([fold["pooled_rate"] for fold in pooled["folds"]],
+                         [3 / 36, 7 / 36, 5 / 36, 5 / 36, 4 / 36])
+        self.assertEqual(pooled["test_rate"], "0.150 ± 0.100")
+        self.assertEqual(pooled["pooled_rate"], "0.133 ± 0.041")
+
+    def test_rejects_overlapping_test_and_out_of_fold_normals(self):
+        self.validation["selected_floor_normals"][0]["image_id"] = "test_0"
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            sweep.pooled_normal_fp(self.rows, self.validation)
+
+    def test_rejects_normal_predicted_by_two_folds(self):
+        self.validation["selected_floor_normals"][16]["image_id"] = "oof_0_0"
+        with self.assertRaisesRegex(ValueError, "more than one fold"):
+            sweep.pooled_normal_fp(self.rows, self.validation)
+
+    def test_rejects_fold_missing_a_test_normal(self):
+        self.rows = [row for row in self.rows if (row.fold, row.image_id) != (2, "test_0")]
+        with self.assertRaisesRegex(ValueError, "every test normal"):
+            sweep.pooled_normal_fp(self.rows, self.validation)
 
 
 class TestComparisonTests(unittest.TestCase):

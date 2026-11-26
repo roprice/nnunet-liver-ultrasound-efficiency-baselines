@@ -188,6 +188,7 @@ def sweep_validation(cases):
         for fraction in [0.0, *FRACTIONS]
     ]
     baseline_detected = {criterion: 0 for criterion in CRITERIA}
+    selected_floor_normals = []
     total_area = 0
     for case in cases:
         with Image.open(case["prediction_path"]) as image:
@@ -215,6 +216,11 @@ def sweep_validation(cases):
                 components = int(label(retained, connectivity=CONNECTIVITY).max())
                 result["normal_fp_images"] += int(components > 0)
                 result["normal_fp_components"] += components
+                if result["fraction"] == MIN_PRED_AREA_FRACTION:
+                    selected_floor_normals.append({
+                        "image_id": case["image_id"], "fold": case["fold"],
+                        "flagged": components > 0,
+                    })
     mean_area = round(total_area / len(cases))
     for result in results:
         result["aul_average_px"] = int(result["fraction"] * mean_area)
@@ -231,6 +237,47 @@ def sweep_validation(cases):
         "baseline_floor_fraction": 0.0,
         "baseline_detected": baseline_detected,
         "results": results,
+        "selected_floor_normals": selected_floor_normals,
+    }
+
+
+def pooled_normal_fp(data_rows, validation):
+    """Pool each fold's 20 test-normal FPs with the out-of-fold normals it predicted."""
+    test_normals = [row for row in data_rows
+                    if row.experiment_name == "data_efficiency"
+                    and row.evaluation_split == "test"
+                    and row.training_set_size == 588 and row.checkpoint == "final"
+                    and not row.mass_present]
+    oof_normals = validation["selected_floor_normals"]
+    test_ids = {row.image_id for row in test_normals}
+    oof_ids = [normal["image_id"] for normal in oof_normals]
+    if len(set(oof_ids)) != len(oof_ids):
+        raise ValueError("An out-of-fold normal is predicted by more than one fold")
+    if test_ids & set(oof_ids):
+        raise ValueError("Test and out-of-fold normals overlap")
+    folds = []
+    for fold in REPORT.FOLDS:
+        test = [row for row in test_normals if row.fold == fold]
+        oof = [normal for normal in oof_normals if normal["fold"] == fold]
+        if {row.image_id for row in test} != test_ids:
+            raise ValueError(f"Fold {fold} does not predict every test normal")
+        test_fp = sum(bool(row.triage_detection_flag) for row in test)
+        oof_fp = sum(normal["flagged"] for normal in oof)
+        folds.append({
+            "fold": fold, "test_normal_count": len(test), "test_fp_images": test_fp,
+            "oof_normal_count": len(oof), "oof_fp_images": oof_fp,
+            "pooled_rate": (test_fp + oof_fp) / (len(test) + len(oof)),
+        })
+    return {
+        "floor_fraction": MIN_PRED_AREA_FRACTION,
+        "test_normal_count": len(test_ids),
+        "oof_normal_count": len(oof_ids),
+        "aggregation": "Per fold (test FPs + that fold's OOF FPs) / (test normals + that "
+                       "fold's OOF normals); mean ± sample SD across five folds",
+        "test_rate": REPORT.format_rate([fold["test_fp_images"] / fold["test_normal_count"]
+                                         for fold in folds]),
+        "pooled_rate": REPORT.format_rate([fold["pooled_rate"] for fold in folds]),
+        "folds": folds,
     }
 
 
@@ -379,11 +426,12 @@ def main():
 
     comparison = compare_test_floors(data.rows)
     validation = sweep_validation(load_validation_cases())
-    write_markdown(results, mean_area, data.snapshot_id, manifest["schema_version"], validation, comparison)
-    write_json(results, mean_area, data.snapshot_id, manifest["schema_version"], validation, comparison)
+    pooled = pooled_normal_fp(data.rows, validation)
+    write_markdown(results, mean_area, data.snapshot_id, manifest["schema_version"], validation, comparison, pooled)
+    write_json(results, mean_area, data.snapshot_id, manifest["schema_version"], validation, comparison, pooled)
 
 
-def write_markdown(results, mean_area, snapshot_id, schema_version, validation, comparison):
+def write_markdown(results, mean_area, snapshot_id, schema_version, validation, comparison, pooled):
     """Write the sweep table with the notes below it."""
     lines = [
         "# Relative noise-floor sweep",
@@ -452,6 +500,25 @@ def write_markdown(results, mean_area, snapshot_id, schema_version, validation, 
         "with the pixel threshold rounded down and 8-connected components at or above "
         "that threshold retained. This sweep does not change the selected floor.",
         "",
+        f"## Pooled normal FP rate ({pooled['floor_fraction']} floor, "
+        f"n={pooled['test_normal_count'] + pooled['oof_normal_count']})",
+        "",
+        f"Pools the {pooled['test_normal_count']} held-out test normals with the "
+        f"{pooled['oof_normal_count']} out-of-fold validation normals. Each OOF normal was "
+        "predicted by the single fold that excluded it from training; every fold predicts all "
+        "test normals. Per fold, the rate is (test FPs + that fold's OOF FPs) / (test normals + "
+        "that fold's OOF normals). A normal image is flagged if it has any retained mass "
+        "prediction, so the rate is shared by all criteria.",
+        "",
+        "| Fold | Test FP images | OOF FP images | Pooled FP rate |",
+        "|------:|------:|------:|------:|",
+        *(f"| {fold['fold']} | {fold['test_fp_images']}/{fold['test_normal_count']} | "
+          f"{fold['oof_fp_images']}/{fold['oof_normal_count']} | {fold['pooled_rate']:.3f} |"
+          for fold in pooled["folds"]),
+        "",
+        f"Test-only FP rate: {pooled['test_rate']}. Pooled FP rate: {pooled['pooled_rate']} "
+        "(mean ± sample SD across five folds).",
+        "",
         "## Existing internal test sweep",
         "",
         f"Dataset snapshot `{snapshot_id}` (schema version {schema_version}).",
@@ -483,7 +550,7 @@ def write_markdown(results, mean_area, snapshot_id, schema_version, validation, 
     print(f"Wrote {out}")
 
 
-def write_json(results, mean_area, snapshot_id, schema_version, validation, comparison):
+def write_json(results, mean_area, snapshot_id, schema_version, validation, comparison, pooled):
     """Write the machine-readable sweep results."""
     payload = {
         "dataset_snapshot": snapshot_id,
@@ -499,6 +566,7 @@ def write_json(results, mean_area, snapshot_id, schema_version, validation, comp
         "results": results,
         "validation": validation,
         "test_comparison": comparison,
+        "pooled_normal_fp": pooled,
     }
     out = SCRIPT_DIR / "noise_floor_analysis.json"
     out.write_text(json.dumps(payload, indent=2))

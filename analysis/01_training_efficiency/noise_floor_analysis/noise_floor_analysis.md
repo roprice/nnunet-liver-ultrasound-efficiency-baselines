@@ -36,6 +36,20 @@ Unfiltered detections: Triage 462/508, Centroid 0.25 371/508, Centroid 0.5 420/5
 
 The AUL-average column uses the mean development-image area of 603,354 px. Filtering uses each image's actual area, with the pixel threshold rounded down and 8-connected components at or above that threshold retained. This sweep does not change the selected floor.
 
+## Pooled normal FP rate (0.0003 floor, n=100)
+
+Pools the 20 held-out test normals with the 80 out-of-fold validation normals. Each OOF normal was predicted by the single fold that excluded it from training; every fold predicts all test normals. Per fold, the rate is (test FPs + that fold's OOF FPs) / (test normals + that fold's OOF normals). A normal image is flagged if it has any retained mass prediction, so the rate is shared by all criteria.
+
+| Fold | Test FP images | OOF FP images | Pooled FP rate |
+|------:|------:|------:|------:|
+| 0 | 3/20 | 0/16 | 0.083 |
+| 1 | 5/20 | 2/16 | 0.194 |
+| 2 | 5/20 | 0/16 | 0.139 |
+| 3 | 1/20 | 4/16 | 0.139 |
+| 4 | 1/20 | 3/16 | 0.111 |
+
+Test-only FP rate: 0.150 ± 0.100. Pooled FP rate: 0.133 ± 0.041 (mean ± sample SD across five folds).
+
 ## Existing internal test sweep
 
 Dataset snapshot `eb8bd31e22f0` (schema version 5).

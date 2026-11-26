@@ -101,6 +101,7 @@ def charts(results):
         ax.grid(axis="y", which="minor", alpha=.25)
         ax.legend(fontsize=9)
     fig.savefig(HERE / "data_efficiency_report.png", dpi=200)
+    fig.savefig(HERE / "data_efficiency_report.pdf")
     plt.close(fig)
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True, sharey=True, layout="constrained")
     for ax, size in zip(axes.flat, rates.SIZES):
@@ -110,6 +111,7 @@ def charts(results):
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside upper center", ncol=4, fontsize=9)
     fig.savefig(HERE / "data_efficiency_epochs.png", dpi=200)
+    fig.savefig(HERE / "data_efficiency_epochs.pdf")
     plt.close(fig)
 
 
