@@ -29,7 +29,7 @@ For each metric, net score == detection rate minus false-positive rate on normal
 
 We are not prespecifying a success threshold for either model footprint or inference speed.
 
-We will mention the results in theDiscussion, and possibly in the Abstract and/or Discussion if significant.
+We will mention the results in theDiscussion, and possibly in the Abstract and/or Discussion if significant. 
 
 
 
