@@ -1,0 +1,217 @@
+{
+  "definition": "Full checkpoint = nnU-Net training checkpoint file (weights, optimizer state, training metadata). FP32 weights = torch.save of the strictly loaded network state dict only. Ensemble = sum over folds 0-4; no tensors are shared.",
+  "pools": {
+    "588": {
+      "pool": 588,
+      "patch_size": [
+        640,
+        768
+      ],
+      "folds": {
+        "0": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "5f2d6209923bf652d5e4d9814df8a83101ea836079013841d298ed2fec18f1f6",
+          "full_checkpoint_bytes": 370832013,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "1": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "c2d2da8baf7d5f8b87670cbf2f7c0764621e955f323d262216ff82e41880d20a",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "2": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "3d1e539fb95fa752cc173de9aefe731b816201d98f892b1eb222c5fad4a25c18",
+          "full_checkpoint_bytes": 370832013,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "3": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "d0333b91403f948566f56477cb61a68c752dd3f0c5f796024eea36800abfb04b",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "4": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "f50f71d9b9954bbfea93d1b5121bbdaa4684a2b1fb783d150d69e03f8727e927",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        }
+      },
+      "single_model_full_checkpoint_bytes_mean": 370832051.4,
+      "single_model_fp32_weights_bytes_mean": 185409943.0,
+      "ensemble_full_checkpoint_bytes": 1854160257,
+      "ensemble_fp32_weights_bytes": 927049715
+    },
+    "294": {
+      "pool": 294,
+      "patch_size": [
+        640,
+        768
+      ],
+      "folds": {
+        "0": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "a8e59c21dd520e2d25631348932ee4ed07da3410dc31931261b7b26c7d1efaab",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "1": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "a0e226acae46f4edc2302643d109344d1a4243170d977614d0f26b4ee09479b0",
+          "full_checkpoint_bytes": 370832205,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "2": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "5b6b009920404fe1697b43172353f9e71a806a15399fcd340e79f8916732e6bc",
+          "full_checkpoint_bytes": 370832205,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "3": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "61db8cde0a785b7d273d9fb9a931ad7a3ec38309cfece86682a8de9597442d02",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "4": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "9f01f9b9b9a3f8a080b9719dd4aef713d8af926a9ede3b375b50ac7b050bf712",
+          "full_checkpoint_bytes": 370832205,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        }
+      },
+      "single_model_full_checkpoint_bytes_mean": 370832153.8,
+      "single_model_fp32_weights_bytes_mean": 185409943.0,
+      "ensemble_full_checkpoint_bytes": 1854160769,
+      "ensemble_fp32_weights_bytes": 927049715
+    },
+    "147": {
+      "pool": 147,
+      "patch_size": [
+        512,
+        768
+      ],
+      "folds": {
+        "0": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "4cfa56578f428b5a864c7a7cbede9c42fc0039a62bdcf9f76c5245756aaf48fd",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "1": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "f385b49ea765ce211cb55c97fc35d5a7911954540f9b6fb2247b5dfa55f870f9",
+          "full_checkpoint_bytes": 370832141,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "2": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "e10ef3bcd55ca87d777f9ca404d99b6cc0d9545d65082b22d59b78ce8a42cc32",
+          "full_checkpoint_bytes": 370832141,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "3": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "f7123a7a7086db3e4112bd16d229549d025a2b83b24f06dc5f51fc83a78d52bd",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "4": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "9ecb59fb2aaa886e3ed676735a929a5a5a457ab0e90321fa6a01008af4580d9b",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        }
+      },
+      "single_model_full_checkpoint_bytes_mean": 370832102.6,
+      "single_model_fp32_weights_bytes_mean": 185409943.0,
+      "ensemble_full_checkpoint_bytes": 1854160513,
+      "ensemble_fp32_weights_bytes": 927049715
+    },
+    "74": {
+      "pool": 74,
+      "patch_size": [
+        640,
+        768
+      ],
+      "folds": {
+        "0": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "fafadf13743a31c393ec9994fec5a250481cb564c2685de237c1a979a40b6b11",
+          "full_checkpoint_bytes": 370832141,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "1": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "fcc81922f84e4caa6aead287783cef22266b042dc5b3e1fe8f039c7319c467bc",
+          "full_checkpoint_bytes": 370832205,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "2": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "28226031d1857fc23b0080c1c11ae648faa64e2957cfb197cbdd1fdeb96e543d",
+          "full_checkpoint_bytes": 370832141,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "3": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "42bac76db222c689e555eae880a8de3800a10c6ee2397a356b310d3a5460cc93",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        },
+        "4": {
+          "completed_epochs": 150,
+          "checkpoint_sha256": "8733b94e11564e3f1eea7c55f94430426e248145ffe08899716ac10fe5cf6e4c",
+          "full_checkpoint_bytes": 370832077,
+          "parameters": 46326581,
+          "weights_fp32_bytes": 185409943,
+          "weights_fp16_bytes": 92756823
+        }
+      },
+      "single_model_full_checkpoint_bytes_mean": 370832128.2,
+      "single_model_fp32_weights_bytes_mean": 185409943.0,
+      "ensemble_full_checkpoint_bytes": 1854160641,
+      "ensemble_fp32_weights_bytes": 927049715
+    }
+  }
+}

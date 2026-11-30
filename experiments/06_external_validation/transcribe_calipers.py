@@ -116,18 +116,23 @@ class Session:
 
 
 def transcribe(args):
-    import matplotlib.pyplot as plt
-
     reference = json.loads(args.reference.read_text())
     transcriptions = load_transcriptions(args.transcriptions, args.min_frames_per_patient)
-    done = {record["case"] for record in transcriptions["records"]}
     frames = select_frames(reference, args.min_frames_per_patient)
+    click_frames(frames, args.source, transcriptions, args.transcriptions)
+
+
+def click_frames(frames, source, transcriptions, transcriptions_path, instructions=INSTRUCTIONS):
+    """Show each untranscribed frame in turn and record two clicked endpoints or an exclusion."""
+    import matplotlib.pyplot as plt
+
+    done = {record["case"] for record in transcriptions["records"]}
     queue = [image for image in frames if image["case"] not in done]
     print(f"{len(frames)} frames from {len({i['patient'] for i in frames})} patients; "
           f"{len(done)} done, {len(queue)} to go")
     if not queue:
         return
-    session = Session(queue, transcriptions, lambda t: save_transcriptions(args.transcriptions, t))
+    session = Session(queue, transcriptions, lambda t: save_transcriptions(transcriptions_path, t))
     plt.rcParams["keymap.quit"] = []
     figure, axes = plt.subplots(figsize=(9, 9))
     notice = figure.text(0.5, 0.02, "", ha="center", color="red", fontsize=11)
@@ -142,14 +147,14 @@ def transcribe(args):
         if image is None:
             plt.close(figure)
             return
-        path = args.source / image["source_relative_path"]
+        path = source / image["source_relative_path"]
         require(sha256(path) == image["sha256"], f"Source image differs from reference: {path}")
         with Image.open(path) as frame:
             axes.imshow(frame.convert("RGB"))
         for y, x in session.points:
             axes.plot(x, y, marker="o", markersize=10, markerfacecolor="none", color="red")
         position = len(frames) - len(session.queue) + 1
-        axes.set_title(f"{position}/{len(frames)}  {image['patient']}  {image['case']}\n{INSTRUCTIONS}",
+        axes.set_title(f"{position}/{len(frames)}  {image['patient']}  {image['case']}\n{instructions}",
                        fontsize=9)
         axes.set_axis_off()
         if limits is not None:
@@ -189,7 +194,7 @@ def transcribe(args):
     draw()
     plt.show()
     remaining = len(session.queue)
-    print(f"{remaining} frames left; transcriptions in {args.transcriptions}")
+    print(f"{remaining} frames left; transcriptions in {transcriptions_path}")
 
 
 def write_masks(transcriptions, reference, output):

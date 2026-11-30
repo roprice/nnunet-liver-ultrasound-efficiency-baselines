@@ -260,11 +260,13 @@ def plot_majority_detection(records, relative=False):
     axes[-1].set_xticks([0.05, 0.1, *boundaries, 16, 32] if relative
                        else [1000, *boundaries, 200000])
     axes[-1].xaxis.set_major_formatter(ScalarFormatter())
-    axes[-1].set_xlabel("Annotated mass area per image (pixels²; logarithmic scale)")
+    title = "Majority any-overlap detection (IoU > 0) by mass size"
     if relative:
         axes[-1].set_xlabel("Annotated mass area / image area (%; logarithmic scale)")
-    fig.suptitle("Majority any-overlap detection (IoU > 0) by mass size\n"
-                 "Data efficiency · 588-image training pool · test · final checkpoints")
+        title += "\nData efficiency · 588-image training pool · test · final checkpoints"
+    else:
+        axes[-1].set_xlabel("Annotated mass area per image (pixels; logarithmic scale)")
+    fig.suptitle(title)
     for extension in ("png", "pdf"):
         fig.savefig(OUTPUT_DIR / f"{output_name}.{extension}", dpi=200)
     plt.close(fig)

@@ -1,0 +1,37 @@
+{
+  "experiment": "07_ensemble_ablation",
+  "description": "Five-fold ensembling ablation of experiment 02, run with experiment 05's inference setup. No training.",
+  "source_archive": "archives/02_data_efficiency",
+  "test_dataset": "Dataset001_AUL",
+  "trainer": "nnUNetTrainer_dataSubsets_Seed42",
+  "trainer_dir": "experiments/02_data_efficiency/custom_trainers",
+  "epochs": 150,
+  "seed": 42,
+  "folds": [0, 1, 2, 3, 4],
+  "checkpoint": "checkpoint_final.pth",
+  "pools": {
+    "588": {"dataset_id": 1, "dataset_name": "Dataset001_AUL", "timing": "full"},
+    "294": {"dataset_id": 2, "dataset_name": "Dataset002_AUL_294", "timing": "none"},
+    "147": {"dataset_id": 3, "dataset_name": "Dataset003_AUL_147", "timing": "none"},
+    "74": {"dataset_id": 4, "dataset_name": "Dataset004_AUL_074", "timing": "none"}
+  },
+  "inference": {
+    "device": "mps",
+    "step_size": 0.5,
+    "use_mirroring": true,
+    "use_gaussian": true,
+    "preprocessing_workers": 1,
+    "export_workers": 1,
+    "nnunet_compile": "false",
+    "ensembling": "nnUNetv2_predict -f 0 1 2 3 4 (nnU-Net default: fold logits averaged, then argmax)",
+    "warmup_images": 3,
+    "latency_repeats": 1,
+    "throughput_repeats": 3
+  },
+  "statistics": {"bootstrap_resamples": 10000, "bootstrap_seed": 42, "improvement_threshold": 0.03, "success_count": 7},
+  "exp05_reference": {
+    "mps_masks": "archives/05_prediction_efficiency/nnUNet_results/Dataset001_AUL/mps/predictions_mps_seed42_fold4_repeat1",
+    "mps_inference": "archives/05_prediction_efficiency/logs/05_prediction_efficiency/mps/inference"
+  },
+  "predictions_dataset_snapshot": "eb8bd31e22f0"
+}
