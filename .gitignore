@@ -17,6 +17,8 @@ archives/
 archives_staging/
 archives_amendments/
 logs/
+experiment07/predictions/
+experiment07/runs/
 
 #SMC database
 SMC-LUD Liver Ultrasound Dataset (HCC vs Hemangioma)
