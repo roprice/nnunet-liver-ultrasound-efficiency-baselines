@@ -19,14 +19,59 @@ Rates are image-weighted; patients may contribute multiple images. SD reflects m
 
 Spatial detection uses twin-derived circular proxy masks on a selected subset of benign Clean images with usable caliper twins, and circular proxies from hand-transcribed caliper endpoints on HCC caliper-marked images. The HCC caliper subset is separate from the Clean presence cohort; visible calipers may affect predictions. HCC inputs are the caliper run under archives/06_external_validation/caliper and the transcribed proxy masks under archives/06_external_validation/proxy_masks/hcc_transcribed, outside the Clean dataset snapshot. NA means no caliper predictions for that model family, not zero. Proxies are heuristic circles, not manual annotations; circles fitted to elongated lesions overstate their area. Zoom, depth, cropping and proxy error are uncontrolled. These rates describe agreement with proxies, not verified localization.
 
+## Presence-based detection on the proxy subsets
+
+An image is detected if any retained component remains; the proxy is not used.
+
+| cohort | images per fold model | nnU-Net default augmentation | Brightness augmentation | Gaussian-noise augmentation |
+|---|---|---|---|---|
+| Malignant (HCC), caliper proxy subset | 306 | 0.852 ± 0.028 | NA | NA |
+| Benign (hemangioma), proxy subset | 380 | 0.940 ± 0.006 | 0.941 ± 0.004 | 0.939 ± 0.019 |
+
 ## Overlap-based detection at IoU > 0
 
-An image is detected if any retained component overlaps the proxy.
+An image is detected if any retained component has IoU > 0 with the proxy.
 
 | cohort | images per fold model | nnU-Net default augmentation | Brightness augmentation | Gaussian-noise augmentation |
 |---|---|---|---|---|
 | Malignant (HCC), caliper proxy subset | 306 | 0.731 ± 0.033 | NA | NA |
 | Benign (hemangioma), proxy subset | 380 | 0.758 ± 0.017 | 0.749 ± 0.015 | 0.737 ± 0.027 |
+
+## Overlap-based detection at IoU > 0.2
+
+An image is detected if any retained component has IoU > 0.2 with the proxy.
+
+| cohort | images per fold model | nnU-Net default augmentation | Brightness augmentation | Gaussian-noise augmentation |
+|---|---|---|---|---|
+| Malignant (HCC), caliper proxy subset | 306 | 0.552 ± 0.026 | NA | NA |
+| Benign (hemangioma), proxy subset | 380 | 0.545 ± 0.023 | 0.551 ± 0.024 | 0.533 ± 0.025 |
+
+## Overlap-based detection at IoU > 0.5
+
+An image is detected if any retained component has IoU > 0.5 with the proxy.
+
+| cohort | images per fold model | nnU-Net default augmentation | Brightness augmentation | Gaussian-noise augmentation |
+|---|---|---|---|---|
+| Malignant (HCC), caliper proxy subset | 306 | 0.416 ± 0.019 | NA | NA |
+| Benign (hemangioma), proxy subset | 380 | 0.287 ± 0.020 | 0.308 ± 0.017 | 0.296 ± 0.021 |
+
+## Centroid-based detection within 0.25 equivalent diameter
+
+An image is detected if any retained component centroid is within ≤ 0.25 proxy equivalent diameter of the proxy centroid (diameter = 2√(proxy area/π)).
+
+| cohort | images per fold model | nnU-Net default augmentation | Brightness augmentation | Gaussian-noise augmentation |
+|---|---|---|---|---|
+| Malignant (HCC), caliper proxy subset | 306 | 0.509 ± 0.021 | NA | NA |
+| Benign (hemangioma), proxy subset | 380 | 0.418 ± 0.027 | 0.442 ± 0.019 | 0.418 ± 0.033 |
+
+## Centroid-based detection within 0.5 equivalent diameter
+
+An image is detected if any retained component centroid is within ≤ 0.5 proxy equivalent diameter of the proxy centroid (diameter = 2√(proxy area/π)).
+
+| cohort | images per fold model | nnU-Net default augmentation | Brightness augmentation | Gaussian-noise augmentation |
+|---|---|---|---|---|
+| Malignant (HCC), caliper proxy subset | 306 | 0.622 ± 0.033 | NA | NA |
+| Benign (hemangioma), proxy subset | 380 | 0.572 ± 0.017 | 0.579 ± 0.014 | 0.568 ± 0.016 |
 
 ## Centroid-based detection within 1.0 equivalent diameter
 

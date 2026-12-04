@@ -25,7 +25,7 @@ PRIMARY_MODEL = "data_efficiency"
 OUTPUT_PATH = Path(__file__).with_suffix(".md")
 DEFAULT_PAIRS = PROJECT_ROOT / "archives/06_external_validation/caliper/prepared/twin_pairs.json"
 DEFAULT_PREDICTIONS = PROJECT_ROOT / "archives/06_external_validation/caliper/logs/predictions"
-RATE_METRICS = ("presence", "overlap_iou_00", "centroid_deq_100")
+RATE_METRICS = ("presence", *proxy_detection.LOCALIZATION_CRITERIA)
 
 
 def read_retained(path, shape):

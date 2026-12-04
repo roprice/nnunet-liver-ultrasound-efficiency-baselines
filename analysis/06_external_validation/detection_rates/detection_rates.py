@@ -215,12 +215,19 @@ def proxy_tables(groups):
         "Zoom, depth, cropping and proxy error are uncontrolled. "
         "These rates describe agreement with proxies, not verified localization.",
     ]
+    def detected(result, metric):
+        return result.presence if metric == "presence" else result.detected[metric]
+
     criteria = [
-        ("overlap_iou_00", "Overlap-based detection at IoU > 0",
-         "An image is detected if any retained component overlaps the proxy."),
-        ("centroid_deq_100", "Centroid-based detection within 1.0 equivalent diameter",
-         "An image is detected if any retained component centroid is within ≤ 1.0 proxy equivalent "
-         "diameter of the proxy centroid (diameter = 2√(proxy area/π))."),
+        ("presence", "Presence-based detection on the proxy subsets",
+         "An image is detected if any retained component remains; the proxy is not used."),
+        *[(f"overlap_iou_{tag}", f"Overlap-based detection at IoU > {threshold}",
+           f"An image is detected if any retained component has IoU > {threshold} with the proxy.")
+          for tag, threshold in (("00", "0"), ("02", "0.2"), ("05", "0.5"))],
+        *[(f"centroid_deq_{tag}", f"Centroid-based detection within {factor} equivalent diameter",
+           f"An image is detected if any retained component centroid is within ≤ {factor} proxy equivalent "
+           "diameter of the proxy centroid (diameter = 2√(proxy area/π)).")
+          for tag, factor in (("025", "0.25"), ("050", "0.5"), ("100", "1.0"))],
     ]
     for metric, title, explanation in criteria:
         lines.extend([
@@ -233,7 +240,7 @@ def proxy_tables(groups):
             if (model, 0) not in hcc_evaluations:
                 hcc_cells.append("NA")
                 continue
-            rates = [sum(result.detected[metric] for result in hcc_evaluations[model, fold])
+            rates = [sum(detected(result, metric) for result in hcc_evaluations[model, fold])
                      / len(hcc_evaluations[model, fold]) for fold in FOLDS]
             hcc_cells.append(f"{statistics.mean(rates):.3f} ± {statistics.stdev(rates):.3f}")
         hcc_count = len(next(iter(hcc_evaluations.values())))
@@ -241,7 +248,7 @@ def proxy_tables(groups):
                      + " | ".join(hcc_cells) + " |")
         cells = []
         for model in MODELS:
-            rates = [sum(result.detected[metric] for result in evaluations[model, fold])
+            rates = [sum(detected(result, metric) for result in evaluations[model, fold])
                      / len(evaluations[model, fold]) for fold in FOLDS]
             cells.append(f"{statistics.mean(rates):.3f} ± {statistics.stdev(rates):.3f}")
         count = len(proxy_groups["data_efficiency", 0])

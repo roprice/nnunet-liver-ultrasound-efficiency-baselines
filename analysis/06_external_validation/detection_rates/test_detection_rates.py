@@ -46,20 +46,20 @@ class DetectionRatesTests(unittest.TestCase):
         ]}
 
     def build_report(self):
+        def result(overlap, centroid):
+            flags = dict.fromkeys(analysis.proxy_detection.LOCALIZATION_CRITERIA, False)
+            flags.update(overlap_iou_00=overlap, centroid_deq_100=centroid)
+            return SimpleNamespace(presence=True, detected=flags)
+
         def evaluate(row, mask):
             if row.experiment_name == "data_efficiency":
-                overlap, centroid = row.fold == 4, row.fold >= 3
-            else:
-                overlap = centroid = row.experiment_name == "augmentation_ablation"
-            return SimpleNamespace(detected={"overlap_iou_00": overlap,
-                                             "centroid_deq_100": centroid})
+                return result(row.fold == 4, row.fold >= 3)
+            return result(*(row.experiment_name == "augmentation_ablation",) * 2)
 
         with patch.object(analysis.proxy_detection, "load_proxy_masks", return_value={"2": None}), \
                 patch.object(analysis.proxy_detection, "evaluate_prediction", side_effect=evaluate), \
                 patch.object(analysis, "evaluate_hcc_caliper", return_value={
-                    ("data_efficiency", fold): [SimpleNamespace(detected={
-                        "overlap_iou_00": fold < 2, "centroid_deq_100": fold < 3})]
-                    for fold in analysis.FOLDS}):
+                    ("data_efficiency", fold): [result(fold < 2, fold < 3)] for fold in analysis.FOLDS}):
             return analysis.build_report(self.data, self.manifest, self.cohort_manifest)
 
     def test_image_weighted_rates_and_fold_sample_sd(self):
@@ -77,8 +77,10 @@ class DetectionRatesTests(unittest.TestCase):
 
     def test_proxy_tables_use_spatial_flags_and_subset_denominator(self):
         text = self.build_report()
-        overlap, centroid = text.split("## Overlap-based detection at IoU > 0\n")[1].split(
-            "## Centroid-based detection within 1.0 equivalent diameter\n")
+        overlap = text.split("## Overlap-based detection at IoU > 0\n")[1].split("## ")[0]
+        centroid = text.split("## Centroid-based detection within 1.0 equivalent diameter\n")[1]
+        presence = text.split("## Presence-based detection on the proxy subsets\n")[1].split("## ")[0]
+        self.assertIn("| Benign (hemangioma), proxy subset | 1 | 1.000 ± 0.000 |", presence)
         self.assertIn("| Benign (hemangioma), proxy subset | 1 | 0.200 ± 0.447 | "
                       "1.000 ± 0.000 | 0.000 ± 0.000 |", overlap)
         self.assertIn("| Benign (hemangioma), proxy subset | 1 | 0.400 ± 0.548 | "
@@ -194,8 +196,8 @@ class DetectionRatesTests(unittest.TestCase):
         manifest = json.loads(analysis.MANIFEST_PATH.read_text())
         text = analysis.build_report(data, manifest)
         self.assertEqual(analysis.OUTPUT_PATH.read_text(), text)
-        self.assertEqual(text.count("| Benign (hemangioma), proxy subset | 380 |"), 2)
-        self.assertEqual(text.count("| Malignant (HCC), caliper proxy subset | 306 |"), 2)
+        self.assertEqual(text.count("| Benign (hemangioma), proxy subset | 380 |"), 7)
+        self.assertEqual(text.count("| Malignant (HCC), caliper proxy subset | 306 |"), 7)
         self.assertIn("| Benign (hemangioma), proxy subset | 380 | 0.758 ± 0.017 |", text)
         self.assertIn("| Benign (hemangioma), proxy subset | 380 | 0.662 ± 0.023 |", text)
         self.assertEqual(analysis.CSV_PATH.read_text(), analysis.build_csv(data, manifest))

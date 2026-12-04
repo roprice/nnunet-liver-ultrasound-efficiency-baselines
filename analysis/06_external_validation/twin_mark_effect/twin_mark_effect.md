@@ -14,6 +14,18 @@ Rates are mean ± sample SD across the five fold models on the same pairs; diffe
 | overlap_iou_00 | Clean | 0.758 ± 0.017 |
 | overlap_iou_00 | marked twin | 0.546 ± 0.051 |
 | overlap_iou_00 | difference | -0.212 ± 0.044 |
+| overlap_iou_02 | Clean | 0.545 ± 0.023 |
+| overlap_iou_02 | marked twin | 0.367 ± 0.040 |
+| overlap_iou_02 | difference | -0.178 ± 0.035 |
+| overlap_iou_05 | Clean | 0.287 ± 0.020 |
+| overlap_iou_05 | marked twin | 0.203 ± 0.021 |
+| overlap_iou_05 | difference | -0.084 ± 0.015 |
+| centroid_deq_025 | Clean | 0.418 ± 0.027 |
+| centroid_deq_025 | marked twin | 0.284 ± 0.033 |
+| centroid_deq_025 | difference | -0.134 ± 0.018 |
+| centroid_deq_050 | Clean | 0.572 ± 0.017 |
+| centroid_deq_050 | marked twin | 0.384 ± 0.039 |
+| centroid_deq_050 | difference | -0.188 ± 0.033 |
 | centroid_deq_100 | Clean | 0.662 ± 0.023 |
 | centroid_deq_100 | marked twin | 0.468 ± 0.039 |
 | centroid_deq_100 | difference | -0.193 ± 0.042 |

@@ -85,7 +85,7 @@ def charts(results):
     curves(axes[0], rates.SIZES, final, range(3))
     curves(axes[1], rates.SIZES, final, [4])
     axes[0].set(ylabel="Malignant detection rate", ylim=(0, 1.05), title="Data efficiency: final checkpoint (150 epochs)")
-    axes[1].set(ylabel="Normal-image flagged fraction", xlabel="Training-pool size (images)", ylim=(0, 1.05))
+    axes[1].set(ylabel="Normal-image flagged fraction", xlabel="Training-set size (images)", ylim=(0, 1.05))
     endpoint_text_colors = {0: "#18713e", 1: "#1c57a0", 2: "#b04a22", 4: "#5e5c58"}
     for ax, indices, offsets in ((axes[0], range(3), [16, 0, -16]),
                                  (axes[1], [4], [0])):
@@ -107,7 +107,7 @@ def charts(results):
     for ax, size in zip(axes.flat, rates.SIZES):
         points = [results[checkpoint, size] for checkpoint in CHECKPOINTS[:-1]]
         curves(ax, [5, 25, 75, 100, 125, 150], points, range(4))
-        ax.set(title=f"Training pool: {size} images", xlabel="Training epochs", ylabel="Detection rate / FP per image", ylim=(0, 1.05))
+        ax.set(title=f"Training set: {size} images", xlabel="Training epochs", ylabel="Detection rate / FP per image", ylim=(0, 1.05))
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside upper center", ncol=4, fontsize=9)
     fig.savefig(HERE / "data_efficiency_epochs.png", dpi=200)

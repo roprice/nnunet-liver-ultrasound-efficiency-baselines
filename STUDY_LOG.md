@@ -1,4 +1,27 @@
 # Study log
+
+
+## 2026-11-30
+_Estimated development effort: 5 through today, 214 total_
+
+Expanded proxy detection metrics.
+
+Added presence, IoU threshold, and centroid-distance metrics to external validation reports and twin-mark analysis. Ensured that several reports used consistent formatting and favored triage-level metrics over others.
+
+Triage--level metrics are defined in the manuscript as: presence-based detection, any-overlap detection (IoU>0), and centroid detection (Centroid <= 1.0 diameter). The last displaces IoU>0.2 in some charts.
+
+Updated tests and generated visualizations accordingly.
+
+
+## 2026-11-30
+_Estimated development effort: 7 through today, 29 total_
+
+I created a visualizations analysis of the performance of the "zero-fold model" - the model trained in the first fold of experiment 02 with a 588-image training set.
+
+I created a runbook and code allowing for experiment to be reproduced.
+
+I performed deeper analysis of hemangioma SMC clean twins, manually inspecting a sample of 30 caliper endpoints with a purpose-built tool. The script is similar in nature to the one built for the corresponding HCC cohort.
+
 ## 2026-11-23
 _Estimated development effort: 5 through today, 202 total_
 
