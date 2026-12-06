@@ -1,10 +1,16 @@
 # Study log
 
 
-## 2026-11-30
+## 2026-12-05
+_Estimated development effort: 7 through today, 29 total_
+
+Added literature review script in `literature_review`, along with CSVs holding search results, that was originally written on August 20th. Revised review script to more closely align with study cohort and research gap, in particular. Modified the script to make it save results from each database in a modular fashion. Re-ran script today, saved results. Added Readme containing screening record including 9 cohort studies.
+
+
+## 2026-12-04
 _Estimated development effort: 5 through today, 214 total_
 
-Expanded proxy detection metrics.
+Expanded proxy-mask detection metrics.
 
 Added presence, IoU threshold, and centroid-distance metrics to external validation reports and twin-mark analysis. Ensured that several reports used consistent formatting and favored triage-level metrics over others.
 

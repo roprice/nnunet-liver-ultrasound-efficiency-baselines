@@ -1,0 +1,138 @@
+Results directory: /Users/rowin/Projects/AI cancer detection program/baselines-study_Sep-27-2026/literature_review/results/novelty_search_20261205_202641_722392_UTC
+  PubMed: searching 'nnunet_liver_ultrasound'...
+    Found 8 results, fetching 8 records
+  PubMed: searching 'nnunet_liver_ultrasound_broad'...
+    Found 0 results, fetching 0 records
+  PubMed: searching 'data_efficiency_liver_ultrasound'...
+    Found 3 results, fetching 3 records
+  PubMed: searching 'liver_ultrasound_detection_dl'...
+    Found 122 results, fetching 122 records
+  PubMed: searching 'nnunet_2d_liver_ultrasound'...
+    Found 0 results, fetching 0 records
+  PubMed: searching 'compute_efficiency_liver_ultrasound'...
+    Found 4 results, fetching 4 records
+  PubMed: searching 'pocus_handheld_ultrasound'...
+    Found 9532 results, fetching 200 records
+    WARNING: PubMed search failed: PubMed returned 199 articles for 200 requested IDs
+  PubMed: searching 'training_efficiency_liver_mass_gap'...
+    Found 0 results, fetching 0 records
+  Arxiv: searching 'nnunet_liver_ultrasound'...
+    Found 1 results
+  Arxiv: searching 'nnunet_liver_ultrasound_broad'...
+    Found 0 results
+  Arxiv: searching 'data_efficiency_liver_ultrasound'...
+    Found 0 results
+  Arxiv: searching 'liver_ultrasound_detection_dl'...
+    Found 4 results
+  Arxiv: searching 'nnunet_2d_liver_ultrasound'...
+    Found 0 results
+  Arxiv: searching 'compute_efficiency_liver_ultrasound'...
+    Found 0 results
+  Arxiv: searching 'pocus_handheld_ultrasound'...
+    Found 59 results
+  Arxiv: searching 'training_efficiency_liver_mass_gap'...
+    Found 0 results
+  Semantic Scholar: searching 'nnunet_liver_ultrasound'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'nnunet_liver_ultrasound_broad'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'data_efficiency_liver_ultrasound'...
+    Found 765 total, fetched 100 records
+  Semantic Scholar: searching 'liver_ultrasound_detection_dl'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'liver_ultrasound_detection_dl'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'liver_ultrasound_detection_dl'...
+    Found 27092 total, fetched 100 records
+  Semantic Scholar: searching 'nnunet_2d_liver_ultrasound'...
+    Found 89 total, fetched 89 records
+  Semantic Scholar: searching 'nnunet_2d_liver_ultrasound'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'compute_efficiency_liver_ultrasound'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'compute_efficiency_liver_ultrasound'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    Found 371 total, fetched 100 records
+  Semantic Scholar: searching 'compute_efficiency_liver_ultrasound'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'pocus_handheld_ultrasound'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'pocus_handheld_ultrasound'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'training_efficiency_liver_mass_gap'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'training_efficiency_liver_mass_gap'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'training_efficiency_liver_mass_gap'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  Semantic Scholar: searching 'training_efficiency_liver_mass_gap'...
+    HTTP 429; retrying after 5s
+    HTTP 429; retrying after 10s
+    WARNING: Semantic Scholar search failed: HTTP Error 429: 
+  medRxiv: 2019-06-01 to 2026-12-05, starting at cursor 0
+    Saved medRxiv checkpoint: 30/116113 metadata records, 0 matches
+    Saved medRxiv checkpoint: 3000/116113 metadata records, 0 matches
+    Saved medRxiv checkpoint: 6000/116113 metadata records, 0 matches
+    Saved medRxiv checkpoint: 9000/116113 metadata records, 2 matches
+    Saved medRxiv checkpoint: 12000/116114 metadata records, 3 matches
+    Saved medRxiv checkpoint: 15000/116114 metadata records, 4 matches
+    Saved medRxiv checkpoint: 18000/116114 metadata records, 4 matches
+    Saved medRxiv checkpoint: 21000/116114 metadata records, 5 matches
+    Saved medRxiv checkpoint: 24000/116114 metadata records, 6 matches
+    Saved medRxiv checkpoint: 27000/116114 metadata records, 8 matches
+    Saved medRxiv checkpoint: 30000/116114 metadata records, 8 matches
+    Saved medRxiv checkpoint: 33000/116114 metadata records, 9 matches
+    Saved medRxiv checkpoint: 36000/116114 metadata records, 9 matches
+    Saved medRxiv checkpoint: 39000/116114 metadata records, 9 matches
+    Saved medRxiv checkpoint: 42000/116114 metadata records, 10 matches
+    Saved medRxiv checkpoint: 45000/116114 metadata records, 12 matches
+    Saved medRxiv checkpoint: 48000/116114 metadata records, 14 matches
+    Saved medRxiv checkpoint: 51000/116114 metadata records, 14 matches
+    Saved medRxiv checkpoint: 54000/116114 metadata records, 16 matches
+    Saved medRxiv checkpoint: 57000/116114 metadata records, 17 matches
+    Saved medRxiv checkpoint: 60000/116114 metadata records, 19 matches
+    Saved medRxiv checkpoint: 63000/116114 metadata records, 21 matches
+    Saved medRxiv checkpoint: 66000/116114 metadata records, 24 matches
+    Saved medRxiv checkpoint: 69000/116114 metadata records, 27 matches
+    Saved medRxiv checkpoint: 72000/116114 metadata records, 30 matches
+    Saved medRxiv checkpoint: 75000/116114 metadata records, 31 matches
+    Saved medRxiv checkpoint: 78000/116114 metadata records, 34 matches
+    Saved medRxiv checkpoint: 81000/116114 metadata records, 34 matches
+    Saved medRxiv checkpoint: 84000/116114 metadata records, 37 matches
+    Saved medRxiv checkpoint: 87000/116114 metadata records, 39 matches
+    Saved medRxiv checkpoint: 90000/116114 metadata records, 41 matches
+    Saved medRxiv checkpoint: 93000/116114 metadata records, 43 matches
+    Saved medRxiv checkpoint: 96000/116114 metadata records, 44 matches
+    Saved medRxiv checkpoint: 99000/116114 metadata records, 49 matches
+    Saved medRxiv checkpoint: 102000/116114 metadata records, 50 matches
+    Saved medRxiv checkpoint: 105000/116114 metadata records, 51 matches
+    Saved medRxiv checkpoint: 108000/116114 metadata records, 54 matches
+    Saved medRxiv checkpoint: 111000/116114 metadata records, 56 matches
+    Saved medRxiv checkpoint: 114000/116114 metadata records, 58 matches
+    Saved medRxiv checkpoint: 116114/116114 metadata records, 63 matches
+Saved results and run_summary.json in /Users/rowin/Projects/AI cancer detection program/baselines-study_Sep-27-2026/literature_review/results/novelty_search_20261205_202641_722392_UTC

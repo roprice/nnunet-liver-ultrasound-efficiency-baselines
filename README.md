@@ -1,21 +1,28 @@
 # Low-cost baselines for detecting liver malignancies on ultrasound
 
-This study presents low-cost, resource-efficient baselines for cancerous liver-mass detection on B-mode ultrasound using nnU-Net.
+This study presents low-cost, resource-efficient baselines for liver-mass detection on B-mode ultrasound using nnU-Net.
 
-The study is motivated by the need for affordable, accessible liver-cancer screening. It is explores cost-efficiencies in these areas of cancer-detection AI: 
+The study is motivated by the growing global need for affordable, accessible liver-cancer screening, with a vision for addressing that need by pairing medical-imaging AI with low-cost, handheld ultrasound devices.
+
+It thus explores cost-efficiencies in these areas of liver-mass detection deep learning: 
 
 - Training data acquisition cost
 - Development-effort cost
 - Model-training cost
-- Model-deployment cost
-- Study reproducablity cost
+- Model-deployability cost
+- Energy and carbon footprint cost
 
-Each cost is addressed in the study to varying degrees, either by direct experiments or study methodology.
+Each cost is addressed in the study to varying degrees, either by direct experiments or study methodology, and documented on this repository and the accompanying paper in a way that supports reproducability.
 
-This study trains 2D PlainConvUNet on the Annotated Ultrasound Liver images (https://doi.org/10.5281/zenodo.7272660) and establishes malignant-mass detection baselines across training budgets and training-set sizes;  prediction  / inference benchmarks are tested on GPU and consumer devices. 
+This study trains 2D PlainConvUNet on the Annotated Ultrasound Liver images and establishes malignant-mass detection baselines across training budgets and training-set sizes; prediction / inference benchmarks are tested on GPU and consumer devices. Ablation studies examine whether deviating from nnU-Net augmentation defaults affect detection rates at a relatively low cost.
 
-Ablation studies examine whether deviating from nnU-Net augmentation defaults affect detection rates at a relatively low cost.
-
-External testing against the SMC-LUD dataset assess whether the AUL-trained models are "generalizable", ie whether they work elsewhere. Because SMC-LUD has multiple images per patient (unlike AUL), testing against it helps assess whether there are low-cost detection gains from acquiring multiple images for a given patient. Its physical measurements, which AUL lacks, allow us to report performance on small malignant masses.
+External testing against the SMC-LUD liver ultrasound dataset assess whether the AUL-trained models are "generalizable", ie whether they work elsewhere. Because SMC-LUD has multiple images per patient (unlike AUL), testing against it helps assess whether the detection accuracy of models trained in this study benefit if multiple images for a given patient are acquired, as is current practice. Its physical measurements, which AUL lacks, allow us to report performance on small malignant masses.
 
 The study log documents progress, registers predictions of experiment outcomes, and tracks development effort in hours.
+
+Literature reviewed and cited is documented here: [Literature review](./literature_review/README.md)
+
+
+Models are available for download here:
+
+The original research article pertaining to this study is here:

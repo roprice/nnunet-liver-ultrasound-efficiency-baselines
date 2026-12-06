@@ -1,0 +1,613 @@
+{
+  "version": 1,
+  "started_at_utc": "2026-12-05T20:26:41.722392+00:00",
+  "selected_sources": [
+    "pubmed",
+    "arxiv",
+    "semantic_scholar",
+    "medrxiv"
+  ],
+  "medrxiv": {
+    "start": "2019-06-01",
+    "end": "2026-12-05",
+    "category": null
+  },
+  "jobs": [
+    {
+      "source": "pubmed",
+      "status": "complete",
+      "rows": 8,
+      "label": "nnunet_liver_ultrasound",
+      "query": "(\"nnU-Net\"[All Fields] OR \"nnUNet\"[All Fields]) AND (\"liver\"[All Fields] OR \"hepatic\"[All Fields]) AND (\"ultrasound\"[All Fields] OR \"ultrasonography\"[All Fields] OR \"B-mode\"[All Fields])",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "pubmed",
+      "status": "complete",
+      "rows": 0,
+      "label": "nnunet_liver_ultrasound_broad",
+      "query": "(\"nnU-Net\"[All Fields] OR \"nnUNet\"[All Fields]) AND \"liver ultrasound\"[All Fields]",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "pubmed",
+      "status": "complete",
+      "rows": 3,
+      "label": "data_efficiency_liver_ultrasound",
+      "query": "(\"data efficiency\"[All Fields] OR \"learning curve\"[All Fields] OR \"sample efficiency\"[All Fields]) AND (\"liver\"[All Fields]) AND (\"ultrasound\"[All Fields]) AND (\"segmentation\"[All Fields])",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "pubmed",
+      "status": "complete",
+      "rows": 122,
+      "label": "liver_ultrasound_detection_dl",
+      "query": "(\"liver\"[All Fields] OR \"hepatic\"[All Fields]) AND (\"ultrasound\"[All Fields] OR \"ultrasonography\"[All Fields] OR \"B-mode\"[All Fields]) AND (\"detection\"[All Fields] OR \"localization\"[All Fields] OR \"YOLO\"[All Fields] OR \"object detection\"[All Fields]) AND (\"mass\"[All Fields] OR \"tumor\"[All Fields] OR \"tumour\"[All Fields] OR \"lesion\"[All Fields]) AND (\"deep learning\"[All Fields] OR \"neural network\"[All Fields] OR \"DL\"[All Fields] OR \"machine learning\"[All Fields] OR \"ML\"[All Fields] OR \"artificial intelligence\"[All Fields] OR \"AI\"[All Fields])",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "pubmed",
+      "status": "complete",
+      "rows": 0,
+      "label": "nnunet_2d_liver_ultrasound",
+      "query": "(\"nnU-Net\"[All Fields] OR \"nnUNet\"[All Fields] OR \"nn-Net\"[All Fields]) AND (\"2D\"[All Fields] OR \"two-dimensional\"[All Fields]) AND (\"liver\"[All Fields] OR \"hepatic\"[All Fields]) AND (\"ultrasound\"[All Fields] OR \"ultrasonography\"[All Fields] OR \"B-mode\"[All Fields]) AND (\"detection\"[All Fields] OR \"localization\"[All Fields] OR \"YOLO\"[All Fields] OR \"object detection\"[All Fields])",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "pubmed",
+      "status": "complete",
+      "rows": 4,
+      "label": "compute_efficiency_liver_ultrasound",
+      "query": "(\"liver\"[All Fields]) AND (\"ultrasound\"[All Fields]) AND (\"detection\"[All Fields] OR \"localization\"[All Fields] OR \"YOLO\"[All Fields] OR \"object detection\"[All Fields]) AND (\"compute efficiency\"[All Fields] OR \"computational efficiency\"[All Fields] OR \"compute budget\"[All Fields] OR \"training cost\"[All Fields] OR \"training time\"[All Fields] OR \"GPU hours\"[All Fields] OR \"energy efficiency\"[All Fields] OR \"energy use\"[All Fields] OR \"energy consumption\"[All Fields] OR \"power consumption\"[All Fields] OR \"carbon footprint\"[All Fields] OR \"carbon emissions\"[All Fields] OR \"CO2 emissions\"[All Fields])",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "pubmed",
+      "status": "failed",
+      "rows": 0,
+      "label": "pocus_handheld_ultrasound",
+      "query": "(\"POCUS\"[All Fields] OR \"point-of-care ultrasound\"[All Fields] OR \"handheld ultrasound\"[All Fields] OR \"hand-held ultrasound\"[All Fields] OR \"portable ultrasound\"[All Fields] OR \"pocket ultrasound\"[All Fields])",
+      "result_limit": 200,
+      "error": {
+        "message": "PubMed returned 199 articles for 200 requested IDs"
+      }
+    },
+    {
+      "source": "pubmed",
+      "status": "complete",
+      "rows": 0,
+      "label": "training_efficiency_liver_mass_gap",
+      "query": "(\"liver\"[All Fields] OR \"hepatic\"[All Fields]) AND (\"ultrasound\"[All Fields] OR \"ultrasonography\"[All Fields] OR \"B-mode\"[All Fields]) AND (\"detection\"[All Fields] OR \"localization\"[All Fields] OR \"YOLO\"[All Fields] OR \"object detection\"[All Fields]) AND (\"mass\"[All Fields] OR \"tumor\"[All Fields] OR \"tumour\"[All Fields] OR \"lesion\"[All Fields]) AND (\"deep learning\"[All Fields] OR \"neural network\"[All Fields] OR \"DL\"[All Fields] OR \"machine learning\"[All Fields] OR \"ML\"[All Fields] OR \"artificial intelligence\"[All Fields] OR \"AI\"[All Fields] OR \"nnU-Net\"[All Fields] OR \"nnUNet\"[All Fields]) AND (\"data efficiency\"[All Fields] OR \"learning curve\"[All Fields] OR \"sample efficiency\"[All Fields] OR \"compute efficiency\"[All Fields] OR \"computational efficiency\"[All Fields] OR \"compute budget\"[All Fields] OR \"training cost\"[All Fields] OR \"training time\"[All Fields] OR \"GPU hours\"[All Fields] OR \"energy efficiency\"[All Fields] OR \"energy use\"[All Fields] OR \"energy consumption\"[All Fields] OR \"power consumption\"[All Fields] OR \"carbon footprint\"[All Fields] OR \"carbon emissions\"[All Fields] OR \"CO2 emissions\"[All Fields] OR \"training efficiency\"[All Fields] OR \"training budget\"[All Fields] OR \"training set size\"[All Fields] OR \"small training set\"[All Fields])",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "arxiv",
+      "status": "complete",
+      "rows": 1,
+      "label": "nnunet_liver_ultrasound",
+      "query": "(all:\"nnU-Net\" OR all:\"nnUNet\") AND (all:liver OR all:hepatic) AND (all:ultrasound OR all:ultrasonography OR all:\"B-mode\")",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "arxiv",
+      "status": "complete",
+      "rows": 0,
+      "label": "nnunet_liver_ultrasound_broad",
+      "query": "(all:\"nnU-Net\" OR all:\"nnUNet\") AND all:\"liver ultrasound\"",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "arxiv",
+      "status": "complete",
+      "rows": 0,
+      "label": "data_efficiency_liver_ultrasound",
+      "query": "(all:\"data efficiency\" OR all:\"learning curve\" OR all:\"sample efficiency\") AND all:liver AND all:ultrasound AND all:segmentation",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "arxiv",
+      "status": "complete",
+      "rows": 4,
+      "label": "liver_ultrasound_detection_dl",
+      "query": "(all:\"liver\" OR all:\"hepatic\") AND (all:\"ultrasound\" OR all:\"ultrasonography\" OR all:\"B-mode\") AND (all:\"detection\" OR all:\"localization\" OR all:\"YOLO\" OR all:\"object detection\") AND (all:\"mass\" OR all:\"tumor\" OR all:\"tumour\" OR all:\"lesion\") AND (all:\"deep learning\" OR all:\"neural network\" OR all:\"DL\" OR all:\"machine learning\" OR all:\"ML\" OR all:\"artificial intelligence\" OR all:\"AI\")",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "arxiv",
+      "status": "complete",
+      "rows": 0,
+      "label": "nnunet_2d_liver_ultrasound",
+      "query": "(all:\"nnU-Net\" OR all:\"nnUNet\" OR all:\"nn-Net\") AND (all:\"2D\" OR all:\"two-dimensional\") AND (all:\"liver\" OR all:\"hepatic\") AND (all:\"ultrasound\" OR all:\"ultrasonography\" OR all:\"B-mode\") AND (all:\"detection\" OR all:\"localization\" OR all:\"YOLO\" OR all:\"object detection\")",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "arxiv",
+      "status": "complete",
+      "rows": 0,
+      "label": "compute_efficiency_liver_ultrasound",
+      "query": "(all:\"liver\") AND (all:\"ultrasound\") AND (all:\"detection\" OR all:\"localization\" OR all:\"YOLO\" OR all:\"object detection\") AND (all:\"compute efficiency\" OR all:\"computational efficiency\" OR all:\"compute budget\" OR all:\"training cost\" OR all:\"training time\" OR all:\"GPU hours\" OR all:\"energy efficiency\" OR all:\"energy use\" OR all:\"energy consumption\" OR all:\"power consumption\" OR all:\"carbon footprint\" OR all:\"carbon emissions\" OR all:\"CO2 emissions\")",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "arxiv",
+      "status": "complete",
+      "rows": 59,
+      "label": "pocus_handheld_ultrasound",
+      "query": "(all:\"POCUS\" OR all:\"point-of-care ultrasound\" OR all:\"handheld ultrasound\" OR all:\"hand-held ultrasound\" OR all:\"portable ultrasound\" OR all:\"pocket ultrasound\")",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "arxiv",
+      "status": "complete",
+      "rows": 0,
+      "label": "training_efficiency_liver_mass_gap",
+      "query": "(all:\"liver\" OR all:\"hepatic\") AND (all:\"ultrasound\" OR all:\"ultrasonography\" OR all:\"B-mode\") AND (all:\"detection\" OR all:\"localization\" OR all:\"YOLO\" OR all:\"object detection\") AND (all:\"mass\" OR all:\"tumor\" OR all:\"tumour\" OR all:\"lesion\") AND (all:\"deep learning\" OR all:\"neural network\" OR all:\"DL\" OR all:\"machine learning\" OR all:\"ML\" OR all:\"artificial intelligence\" OR all:\"AI\" OR all:\"nnU-Net\" OR all:\"nnUNet\") AND (all:\"data efficiency\" OR all:\"learning curve\" OR all:\"sample efficiency\" OR all:\"compute efficiency\" OR all:\"computational efficiency\" OR all:\"compute budget\" OR all:\"training cost\" OR all:\"training time\" OR all:\"GPU hours\" OR all:\"energy efficiency\" OR all:\"energy use\" OR all:\"energy consumption\" OR all:\"power consumption\" OR all:\"carbon footprint\" OR all:\"carbon emissions\" OR all:\"CO2 emissions\" OR all:\"training efficiency\" OR all:\"training budget\" OR all:\"training set size\" OR all:\"small training set\")",
+      "result_limit": 200,
+      "error": null
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "nnunet_liver_ultrasound",
+      "query": "nnU-Net liver ultrasound segmentation",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "nnunet_liver_ultrasound_broad",
+      "query": "nnUNet liver ultrasound",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "complete",
+      "rows": 100,
+      "label": "data_efficiency_liver_ultrasound",
+      "query": "data efficiency liver ultrasound segmentation",
+      "result_limit": 100,
+      "error": null
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "liver_ultrasound_detection_dl",
+      "query": "liver ultrasound lesion detection deep learning",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "liver_ultrasound_detection_dl",
+      "query": "liver ultrasound lesion detection YOLO",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "complete",
+      "rows": 100,
+      "label": "liver_ultrasound_detection_dl",
+      "query": "liver ultrasound lesion detection focal liver lesion",
+      "result_limit": 100,
+      "error": null
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "complete",
+      "rows": 89,
+      "label": "nnunet_2d_liver_ultrasound",
+      "query": "2D nnUNet liver ultrasound detection",
+      "result_limit": 100,
+      "error": null
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "nnunet_2d_liver_ultrasound",
+      "query": "2D nn Net liver ultrasound detection",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "compute_efficiency_liver_ultrasound",
+      "query": "liver ultrasound detection computational efficiency training cost",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "complete",
+      "rows": 100,
+      "label": "compute_efficiency_liver_ultrasound",
+      "query": "liver ultrasound detection energy consumption",
+      "result_limit": 100,
+      "error": null
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "compute_efficiency_liver_ultrasound",
+      "query": "liver ultrasound detection carbon footprint",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "pocus_handheld_ultrasound",
+      "query": "POCUS point of care ultrasound",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "pocus_handheld_ultrasound",
+      "query": "handheld portable ultrasound",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "training_efficiency_liver_mass_gap",
+      "query": "liver mass ultrasound detection training efficiency",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "training_efficiency_liver_mass_gap",
+      "query": "liver mass ultrasound detection training set size learning curve",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "training_efficiency_liver_mass_gap",
+      "query": "liver mass ultrasound detection training cost compute budget",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "status": "failed",
+      "rows": 0,
+      "label": "training_efficiency_liver_mass_gap",
+      "query": "liver mass ultrasound detection training energy consumption carbon footprint",
+      "result_limit": 100,
+      "error": {
+        "message": "HTTP Error 429: ",
+        "http_status": 429,
+        "retry_after": null
+      }
+    },
+    {
+      "source": "medrxiv",
+      "status": "complete",
+      "rows": 63,
+      "next_cursor": 116114,
+      "queries": {
+        "nnunet_liver_ultrasound": [
+          [
+            "nnU-Net",
+            "nnUNet"
+          ],
+          [
+            "liver",
+            "hepatic"
+          ],
+          [
+            "ultrasound",
+            "ultrasonography",
+            "B-mode"
+          ]
+        ],
+        "nnunet_liver_ultrasound_broad": [
+          [
+            "nnU-Net",
+            "nnUNet"
+          ],
+          [
+            "liver ultrasound"
+          ]
+        ],
+        "data_efficiency_liver_ultrasound": [
+          [
+            "data efficiency",
+            "learning curve",
+            "sample efficiency"
+          ],
+          [
+            "liver"
+          ],
+          [
+            "ultrasound"
+          ],
+          [
+            "segmentation"
+          ]
+        ],
+        "liver_ultrasound_detection_dl": [
+          [
+            "liver",
+            "hepatic"
+          ],
+          [
+            "ultrasound",
+            "ultrasonography",
+            "B-mode"
+          ],
+          [
+            "detection",
+            "localization",
+            "YOLO",
+            "object detection"
+          ],
+          [
+            "mass",
+            "tumor",
+            "tumour",
+            "lesion"
+          ],
+          [
+            "deep learning",
+            "neural network",
+            "DL",
+            "machine learning",
+            "ML",
+            "artificial intelligence",
+            "AI"
+          ]
+        ],
+        "nnunet_2d_liver_ultrasound": [
+          [
+            "nnU-Net",
+            "nnUNet",
+            "nn-Net"
+          ],
+          [
+            "2D",
+            "two-dimensional"
+          ],
+          [
+            "liver",
+            "hepatic"
+          ],
+          [
+            "ultrasound",
+            "ultrasonography",
+            "B-mode"
+          ],
+          [
+            "detection",
+            "localization",
+            "YOLO",
+            "object detection"
+          ]
+        ],
+        "compute_efficiency_liver_ultrasound": [
+          [
+            "liver"
+          ],
+          [
+            "ultrasound"
+          ],
+          [
+            "detection",
+            "localization",
+            "YOLO",
+            "object detection"
+          ],
+          [
+            "compute efficiency",
+            "computational efficiency",
+            "compute budget",
+            "training cost",
+            "training time",
+            "GPU hours",
+            "energy efficiency",
+            "energy use",
+            "energy consumption",
+            "power consumption",
+            "carbon footprint",
+            "carbon emissions",
+            "CO2 emissions"
+          ]
+        ],
+        "pocus_handheld_ultrasound": [
+          [
+            "POCUS",
+            "point-of-care ultrasound",
+            "handheld ultrasound",
+            "hand-held ultrasound",
+            "portable ultrasound",
+            "pocket ultrasound"
+          ]
+        ],
+        "training_efficiency_liver_mass_gap": [
+          [
+            "liver",
+            "hepatic"
+          ],
+          [
+            "ultrasound",
+            "ultrasonography",
+            "B-mode"
+          ],
+          [
+            "detection",
+            "localization",
+            "YOLO",
+            "object detection"
+          ],
+          [
+            "mass",
+            "tumor",
+            "tumour",
+            "lesion"
+          ],
+          [
+            "deep learning",
+            "neural network",
+            "DL",
+            "machine learning",
+            "ML",
+            "artificial intelligence",
+            "AI",
+            "nnU-Net",
+            "nnUNet"
+          ],
+          [
+            "data efficiency",
+            "learning curve",
+            "sample efficiency",
+            "compute efficiency",
+            "computational efficiency",
+            "compute budget",
+            "training cost",
+            "training time",
+            "GPU hours",
+            "energy efficiency",
+            "energy use",
+            "energy consumption",
+            "power consumption",
+            "carbon footprint",
+            "carbon emissions",
+            "CO2 emissions",
+            "training efficiency",
+            "training budget",
+            "training set size",
+            "small training set"
+          ]
+        ]
+      },
+      "total_metadata": 116114,
+      "error": null,
+      "stop_reason": null
+    }
+  ],
+  "combined_unique_rows": 627,
+  "sources": {
+    "pubmed": {
+      "status": "partial",
+      "rows": 137,
+      "rows_by_query": {
+        "nnunet_liver_ultrasound": 8,
+        "data_efficiency_liver_ultrasound": 3,
+        "liver_ultrasound_detection_dl": 122,
+        "compute_efficiency_liver_ultrasound": 4
+      }
+    },
+    "arxiv": {
+      "status": "complete",
+      "rows": 64,
+      "rows_by_query": {
+        "nnunet_liver_ultrasound": 1,
+        "liver_ultrasound_detection_dl": 4,
+        "pocus_handheld_ultrasound": 59
+      }
+    },
+    "semantic_scholar": {
+      "status": "partial",
+      "rows": 389,
+      "rows_by_query": {
+        "data_efficiency_liver_ultrasound": 100,
+        "liver_ultrasound_detection_dl": 100,
+        "nnunet_2d_liver_ultrasound": 89,
+        "compute_efficiency_liver_ultrasound": 100
+      }
+    },
+    "medrxiv": {
+      "status": "complete",
+      "rows": 63,
+      "rows_by_query": {
+        "pocus_handheld_ultrasound": 61,
+        "liver_ultrasound_detection_dl": 1,
+        "nnunet_liver_ultrasound": 1
+      }
+    }
+  }
+}
