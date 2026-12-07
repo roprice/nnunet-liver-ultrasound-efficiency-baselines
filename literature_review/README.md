@@ -2,10 +2,9 @@
 
 The literature review provides a reproducible method for emulating the process for discovering literature relevant to this study and verifying its novelty claim. Not all studies returned in the search are reviewed. 
 
+## Reviewed studies and screening record
 
-## Reviewed studies
-
-All sources cited or used in this study are provided in the table below, including comparitive studies, which are referred to as **cohort studies** in this study's article.
+All sources cited or used in this study are provided in the table below, including comparitive studies, which are referred to as **cohort studies** in this study's article; the depth of review notes for these studies, which are the first nine listed, comprise a screening record.
 
 Each cited work is listed once, with the nine comparison studies first. DOI links are taken from the manuscript bibliography; where no DOI is listed, a source link is provided when available. Non-study sources without the listed sections are marked not applicable.
 

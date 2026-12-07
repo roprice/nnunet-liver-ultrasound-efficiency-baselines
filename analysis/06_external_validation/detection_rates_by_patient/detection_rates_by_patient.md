@@ -10,6 +10,8 @@ Patients are joined by manifest case ID; every model/fold is checked against the
 
 ## View-count effects: HCC cohort
 
+For the full Clean HCC cohort, patient-weighted presence-based detection averaged 92.34% across the five fold models.
+
 Detection rates are mean ± sample SD across folds (three decimals). Agreement coverage counts images with at least two positive fold models and patients with at least one such image. Spatial agreement is median [Q1, Q3] of patient-level means of eligible-image pairwise IoUs; quartiles use linear interpolation. Patients without eligible images are excluded, not assigned zero. NA means no evaluable observations.
 
 | images per patient | patients | images | any-image rate | all-image rate | agreement coverage | spatial agreement |

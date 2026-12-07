@@ -2,7 +2,9 @@
 
 
 ## 2026-12-05
-_Estimated development effort: 7 through today, 29 total_
+_Estimated development effort: 7 through today, 221 total_
+
+Performed an exploratory local device energy usage run as a followup to experiment 05. It mirrors cloud GPU energy telemetry performed in experiment 02 originally, where we run the fold zero model on a single run of 147 test images.
 
 Added literature review script in `literature_review`, along with CSVs holding search results, that was originally written on August 20th. Revised review script to more closely align with study cohort and research gap, in particular. Modified the script to make it save results from each database in a modular fashion. Re-ran script today, saved results. Added Readme containing screening record including 9 cohort studies.
 
@@ -20,7 +22,7 @@ Updated tests and generated visualizations accordingly.
 
 
 ## 2026-11-30
-_Estimated development effort: 7 through today, 29 total_
+_Estimated development effort: 7 through today, 209 total_
 
 I created a visualizations analysis of the performance of the "zero-fold model" - the model trained in the first fold of experiment 02 with a 588-image training set.
 

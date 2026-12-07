@@ -256,8 +256,18 @@ def build_report(data, manifest, archived_manifest_bytes):
         ("hemangioma", "hemangioma cohort", list(reversed(VIEW_BINS))),
     ):
         cohort_groups = {key: cohort_patients(patients, cohort) for key, patients in groups.items()}
+        lines.extend(["", f"## View-count effects: {title}", ""])
+        if cohort == "HCC":
+            weighted_rate = statistics.mean(
+                summarize(cohort_groups["data_efficiency", fold])["patient_weighted_fraction"]
+                for fold in FOLDS
+            )
+            lines.extend([
+                f"For the full Clean HCC cohort, patient-weighted presence-based detection "
+                f"averaged {weighted_rate:.2%} across the five fold models.",
+                "",
+            ])
         lines.extend([
-            "", f"## View-count effects: {title}", "",
             "Detection rates are mean ± sample SD across folds (three decimals). "
             "Agreement coverage counts images with at least two positive fold models and patients "
             "with at least one such image. Spatial agreement is median [Q1, Q3] of patient-level "

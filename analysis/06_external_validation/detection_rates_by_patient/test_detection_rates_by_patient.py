@@ -98,6 +98,7 @@ class DetectionRatesByPatientTests(unittest.TestCase):
         self.assertNotIn("| 6+ |", small_hcc)
         self.assertTrue(hemangioma.startswith("hemangioma cohort\n"))
         self.assertTrue(hcc.startswith("HCC cohort\n"))
+        self.assertIn("patient-weighted presence-based detection averaged 50.00%", hcc)
         self.assertIn("| 6+ | 1 | 6 | 0.600 ± 0.548 | 0.600 ± 0.548 |", hemangioma)
         self.assertIn("| 1 | 0 | 0 | NA | NA |", hemangioma)
         self.assertIn("| 1 | 1 | 1 | 0.600 ± 0.548 | 0.600 ± 0.548 |", hcc)
@@ -403,6 +404,7 @@ class CurrentDetectionRatesByPatientTests(unittest.TestCase):
     def test_current_report_matches_inputs(self):
         self.assertEqual(analysis.OUTPUT_PATH.read_text(),
                          self.report)
+        self.assertIn("patient-weighted presence-based detection averaged 92.34%", self.report)
 
     def test_current_chart_matches_original_one_to_five_view_values(self):
         results = analysis.build_chart_results(self.groups)
