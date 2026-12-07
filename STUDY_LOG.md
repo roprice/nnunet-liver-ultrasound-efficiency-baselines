@@ -1,6 +1,13 @@
 # Study log
 
 
+## 2026-12-07
+_Estimated development effort: 3 through today, 224 total_
+
+Added patient-weighted metric to reports, for reproducability. Added local GPU telemetry. 
+
+Expanded literature review README.
+
 ## 2026-12-05
 _Estimated development effort: 7 through today, 221 total_
 
