@@ -1,6 +1,6 @@
-# Low-cost baselines for detecting liver malignancies on ultrasound
+# Low-cost liver mass detection on ultrasound: an efficiency study
 
-This study presents low-cost, resource-efficient baselines for liver-mass detection on B-mode ultrasound using nnU-Net.
+This study reports resource-efficient baselines for using 2D nnU-Net to train models to detect liver masses on static, B-mode ultrasound imagery.
 
 The study is motivated by the growing global need for affordable, accessible liver-cancer screening, with a vision for addressing that need by pairing medical-imaging AI with low-cost, handheld ultrasound devices.
 
@@ -12,7 +12,7 @@ It thus explores cost-efficiencies in these areas of liver-mass detection deep l
 - Model-deployability cost
 - Energy and carbon footprint cost
 
-Each cost is addressed in the study to varying degrees, either by direct experiments or study methodology, and documented on this repository and the accompanying paper in a way that supports reproducability.
+Each cost is addressed in the study to varying degrees, either by direct experiments or study methodology, and documented on this repository and the accompanying paper in a way that supports reproducibility.
 
 This study trains 2D PlainConvUNet on the Annotated Ultrasound Liver images and establishes malignant-mass detection baselines across training budgets and training-set sizes; prediction / inference benchmarks are tested on GPU and consumer devices. Ablation studies examine whether deviating from nnU-Net augmentation defaults affect detection rates at a relatively low cost.
 
@@ -22,7 +22,6 @@ The study log documents progress, registers predictions of experiment outcomes, 
 
 Literature reviewed and cited is documented here: [Literature review](./literature_review/README.md)
 
+Models are available for download here: https://huggingface.co/rhpg/low-cost-liver-mass-detection-on-ultrasound/
 
-Models are available for download here:
-
-The original research article pertaining to this study is here:
+The research article is here: [to be added]
