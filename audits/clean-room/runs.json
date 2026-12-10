@@ -1,0 +1,597 @@
+[
+  {
+    "script": "analysis/01_training_efficiency/detection_rates/detection_rates.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/01_training_efficiency/detection_rates/detection_rates.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/01_training_efficiency/detection_rates/detection_rates.md"
+    ],
+    "seconds": 1.5,
+    "private_log": "private-run-logs/01-detection_rates.log"
+  },
+  {
+    "script": "analysis/01_training_efficiency/segmentation_rates/segmentation_rates.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/01_training_efficiency/segmentation_rates/segmentation_rates.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/01_training_efficiency/segmentation_rates/segmentation_rates.md"
+    ],
+    "seconds": 1.4,
+    "private_log": "private-run-logs/02-segmentation_rates.log"
+  },
+  {
+    "script": "analysis/01_training_efficiency/training_efficiency_report/training_efficiency_report.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/01_training_efficiency/training_efficiency_report/training_efficiency_report.py",
+      "../.venv/bin/python -B -s analysis/01_training_efficiency/training_efficiency_report/training_efficiency_report.py --full-only"
+    ],
+    "exit_statuses": [
+      0,
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/01_training_efficiency/training_efficiency_report/training_efficiency_report.md",
+      "analysis/01_training_efficiency/training_efficiency_report/training_efficiency_report.png",
+      "analysis/01_training_efficiency/training_efficiency_report/training_efficiency_report_full.png",
+      "analysis/01_training_efficiency/training_efficiency_report/training_efficiency_report_full.pdf"
+    ],
+    "seconds": 14.6,
+    "private_log": "private-run-logs/03-training_efficiency_report.log"
+  },
+  {
+    "script": "analysis/02_data_efficiency/data_efficiency_report/data_efficiency_report.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/02_data_efficiency/data_efficiency_report/data_efficiency_report.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/02_data_efficiency/data_efficiency_report/data_efficiency_epochs.pdf",
+      "analysis/02_data_efficiency/data_efficiency_report/data_efficiency_epochs.png",
+      "analysis/02_data_efficiency/data_efficiency_report/data_efficiency_report.md",
+      "analysis/02_data_efficiency/data_efficiency_report/data_efficiency_report.pdf",
+      "analysis/02_data_efficiency/data_efficiency_report/data_efficiency_report.png"
+    ],
+    "seconds": 3.4,
+    "private_log": "private-run-logs/04-data_efficiency_report.log"
+  },
+  {
+    "script": "analysis/02_data_efficiency/detection_rates/detection_rates.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/02_data_efficiency/detection_rates/detection_rates.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/02_data_efficiency/detection_rates/detection_rates.md"
+    ],
+    "seconds": 1.5,
+    "private_log": "private-run-logs/05-detection_rates.log"
+  },
+  {
+    "script": "analysis/02_data_efficiency/detection_rates_by_pathology/detection_rates_by_pathology.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/02_data_efficiency/detection_rates_by_pathology/detection_rates_by_pathology.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/02_data_efficiency/detection_rates_by_pathology/detection_rates_by_pathology.csv",
+      "analysis/02_data_efficiency/detection_rates_by_pathology/detection_rates_by_pathology.md",
+      "analysis/02_data_efficiency/detection_rates_by_pathology/detection_rates_by_pathology_regression.csv"
+    ],
+    "seconds": 15.4,
+    "private_log": "private-run-logs/06-detection_rates_by_pathology.log"
+  },
+  {
+    "script": "analysis/02_data_efficiency/detection_rates_by_size/detection_rates_by_size.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/02_data_efficiency/detection_rates_by_size/detection_rates_by_size.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/02_data_efficiency/detection_rates_by_size/detection_rates_by_relative_size.csv",
+      "analysis/02_data_efficiency/detection_rates_by_size/detection_rates_by_relative_size.pdf",
+      "analysis/02_data_efficiency/detection_rates_by_size/detection_rates_by_relative_size.png",
+      "analysis/02_data_efficiency/detection_rates_by_size/detection_rates_by_size.csv",
+      "analysis/02_data_efficiency/detection_rates_by_size/detection_rates_by_size.md",
+      "analysis/02_data_efficiency/detection_rates_by_size/detection_rates_by_size.pdf",
+      "analysis/02_data_efficiency/detection_rates_by_size/detection_rates_by_size.png"
+    ],
+    "seconds": 3.5,
+    "private_log": "private-run-logs/07-detection_rates_by_size.log"
+  },
+  {
+    "script": "analysis/02_data_efficiency/segmentation_rates/segmentation_rates.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/02_data_efficiency/segmentation_rates/segmentation_rates.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/02_data_efficiency/segmentation_rates/segmentation_rates.md"
+    ],
+    "seconds": 1.4,
+    "private_log": "private-run-logs/08-segmentation_rates.log"
+  },
+  {
+    "script": "analysis/03_augmentation_ablation/augmentation_ablation_report/augmentation_ablation_report.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/03_augmentation_ablation/augmentation_ablation_report/augmentation_ablation_report.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/03_augmentation_ablation/augmentation_ablation_report/augmentation_ablation_report.md",
+      "analysis/03_augmentation_ablation/augmentation_ablation_report/augmentation_ablation_report_barchart.png"
+    ],
+    "seconds": 2.5,
+    "private_log": "private-run-logs/09-augmentation_ablation_report.log"
+  },
+  {
+    "script": "analysis/03_augmentation_ablation/detection_rates/detection_rates.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/03_augmentation_ablation/detection_rates/detection_rates.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/03_augmentation_ablation/detection_rates/detection_rates.md"
+    ],
+    "seconds": 1.5,
+    "private_log": "private-run-logs/10-detection_rates.log"
+  },
+  {
+    "script": "analysis/03_augmentation_ablation/segmentation_rates/segmentation_rates.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/03_augmentation_ablation/segmentation_rates/segmentation_rates.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/03_augmentation_ablation/segmentation_rates/segmentation_rates.md"
+    ],
+    "seconds": 1.4,
+    "private_log": "private-run-logs/11-segmentation_rates.log"
+  },
+  {
+    "script": "analysis/04_gaussian_noise_ablation/detection_rates/detection_rates.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/04_gaussian_noise_ablation/detection_rates/detection_rates.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/04_gaussian_noise_ablation/detection_rates/detection_rates.md"
+    ],
+    "seconds": 1.4,
+    "private_log": "private-run-logs/12-detection_rates.log"
+  },
+  {
+    "script": "analysis/04_gaussian_noise_ablation/segmentation_rates/segmentation_rates.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/04_gaussian_noise_ablation/segmentation_rates/segmentation_rates.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/04_gaussian_noise_ablation/segmentation_rates/segmentation_rates.md"
+    ],
+    "seconds": 1.4,
+    "private_log": "private-run-logs/13-segmentation_rates.log"
+  },
+  {
+    "script": "analysis/cross_experiment_reports/ablation_comparisons/ablation_comparisons.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/cross_experiment_reports/ablation_comparisons/ablation_comparisons.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/cross_experiment_reports/ablation_comparisons/ablation_comparisons.md"
+    ],
+    "seconds": 1.5,
+    "private_log": "private-run-logs/14-ablation_comparisons.log"
+  },
+  {
+    "script": "analysis/cross_experiment_reports/compare_detection/compare_detection.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/cross_experiment_reports/compare_detection/compare_detection.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/cross_experiment_reports/compare_detection/compare_detection.md"
+    ],
+    "seconds": 1.5,
+    "private_log": "private-run-logs/15-compare_detection.log"
+  },
+  {
+    "script": "analysis/cross_experiment_reports/compare_segmentation/compare_segmentation.py",
+    "cohort": "git-only",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/cross_experiment_reports/compare_segmentation/compare_segmentation.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/cross_experiment_reports/compare_segmentation/compare_segmentation.md"
+    ],
+    "seconds": 1.4,
+    "private_log": "private-run-logs/16-compare_segmentation.log"
+  },
+  {
+    "script": "analysis/01_training_efficiency/noise_floor_analysis/noise_floor_analysis.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/01_training_efficiency/noise_floor_analysis/noise_floor_analysis.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/01_training_efficiency/noise_floor_analysis/noise_floor_analysis.json",
+      "analysis/01_training_efficiency/noise_floor_analysis/noise_floor_analysis.md"
+    ],
+    "seconds": 371.8,
+    "private_log": "private-run-logs/17-noise_floor_analysis.log"
+  },
+  {
+    "script": "analysis/05_prediction_efficiency/hardware_comparison/hardware_comparison.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/05_prediction_efficiency/hardware_comparison/hardware_comparison.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/05_prediction_efficiency/hardware_comparison/accuracy_summary.csv",
+      "analysis/05_prediction_efficiency/hardware_comparison/analysis_manifest.json",
+      "analysis/05_prediction_efficiency/hardware_comparison/decision_disagreements.csv",
+      "analysis/05_prediction_efficiency/hardware_comparison/error_cases.csv",
+      "analysis/05_prediction_efficiency/hardware_comparison/hardware_comparison.json",
+      "analysis/05_prediction_efficiency/hardware_comparison/hardware_comparison.md",
+      "analysis/05_prediction_efficiency/hardware_comparison/latency_pairs.csv",
+      "analysis/05_prediction_efficiency/hardware_comparison/latency_per_image.csv",
+      "analysis/05_prediction_efficiency/hardware_comparison/mask_per_image.csv",
+      "analysis/05_prediction_efficiency/hardware_comparison/mask_summary.json",
+      "analysis/05_prediction_efficiency/hardware_comparison/paired_metrics.csv",
+      "analysis/05_prediction_efficiency/hardware_comparison/performance.png",
+      "analysis/05_prediction_efficiency/hardware_comparison/prediction_agreement.png",
+      "analysis/05_prediction_efficiency/hardware_comparison/throughput_runs.csv"
+    ],
+    "seconds": 56.2,
+    "private_log": "private-run-logs/18-hardware_comparison.log"
+  },
+  {
+    "script": "analysis/06_external_validation/detection_rates/detection_rates.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/06_external_validation/detection_rates/detection_rates.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/06_external_validation/detection_rates/detection_rates.csv",
+      "analysis/06_external_validation/detection_rates/detection_rates.md"
+    ],
+    "seconds": 129.8,
+    "private_log": "private-run-logs/19-detection_rates.log"
+  },
+  {
+    "script": "analysis/06_external_validation/detection_rates_by_patient/detection_rates_by_patient.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/06_external_validation/detection_rates_by_patient/detection_rates_by_patient.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/06_external_validation/detection_rates_by_patient/detection_rates_by_patient.md",
+      "analysis/06_external_validation/detection_rates_by_patient/detection_rates_by_patient.pdf",
+      "analysis/06_external_validation/detection_rates_by_patient/detection_rates_by_patient.png",
+      "analysis/06_external_validation/detection_rates_by_patient/detection_rates_by_patient_example.md"
+    ],
+    "seconds": 4.0,
+    "private_log": "private-run-logs/20-detection_rates_by_patient.log"
+  },
+  {
+    "script": "analysis/06_external_validation/detection_rates_by_size/detection_rates_by_size.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/06_external_validation/detection_rates_by_size/detection_rates_by_size.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/06_external_validation/detection_rates_by_size/detection_rates_by_size.csv",
+      "analysis/06_external_validation/detection_rates_by_size/detection_rates_by_size.md"
+    ],
+    "seconds": 3.1,
+    "private_log": "private-run-logs/21-detection_rates_by_size.log"
+  },
+  {
+    "script": "analysis/06_external_validation/multi_pass_projection/multi_pass_projection.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/06_external_validation/multi_pass_projection/multi_pass_projection.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/06_external_validation/multi_pass_projection/multi_pass_projection.md"
+    ],
+    "seconds": 41.0,
+    "private_log": "private-run-logs/22-multi_pass_projection.log"
+  },
+  {
+    "script": "analysis/06_external_validation/twin_mark_effect/twin_mark_effect.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/06_external_validation/twin_mark_effect/twin_mark_effect.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/06_external_validation/twin_mark_effect/twin_mark_effect.md"
+    ],
+    "seconds": 79.1,
+    "private_log": "private-run-logs/23-twin_mark_effect.log"
+  },
+  {
+    "script": "analysis/compute_efficiency/compute_cost/compute_cost.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/compute_efficiency/compute_cost/compute_cost.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/compute_efficiency/compute_cost/billing_allocations.csv",
+      "analysis/compute_efficiency/compute_cost/stages.csv",
+      "analysis/compute_efficiency/compute_cost/summary.csv",
+      "analysis/compute_efficiency/compute_cost/summary.json",
+      "analysis/compute_efficiency/compute_cost/summary.md",
+      "analysis/compute_efficiency/compute_cost/training_by_pool.csv"
+    ],
+    "seconds": 1.7,
+    "private_log": "private-run-logs/24-compute_cost.log"
+  },
+  {
+    "script": "analysis/compute_efficiency/energy_consumption/energy_consumption.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/compute_efficiency/energy_consumption/energy_consumption.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/compute_efficiency/energy_consumption/summary.csv",
+      "analysis/compute_efficiency/energy_consumption/summary.json",
+      "analysis/compute_efficiency/energy_consumption/summary.md"
+    ],
+    "seconds": 5.2,
+    "private_log": "private-run-logs/25-energy_consumption.log"
+  },
+  {
+    "script": "analysis/compute_efficiency/energy_consumption/speculative_carbon_footprint.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/compute_efficiency/energy_consumption/speculative_carbon_footprint.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/compute_efficiency/energy_consumption/speculative_carbon_footprint.md"
+    ],
+    "seconds": 0.1,
+    "private_log": "private-run-logs/26-speculative_carbon_footprint.log"
+  },
+  {
+    "script": "analysis/compute_efficiency/model_footprint/model_footprint.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/compute_efficiency/model_footprint/model_footprint.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/compute_efficiency/model_footprint/model_footprint.csv",
+      "analysis/compute_efficiency/model_footprint/model_footprint.json",
+      "analysis/compute_efficiency/model_footprint/model_footprint.md"
+    ],
+    "seconds": 54.0,
+    "private_log": "private-run-logs/27-model_footprint.log"
+  },
+  {
+    "script": "analysis/visualize_predictions/visualize_predictions.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s analysis/visualize_predictions/visualize_predictions.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "analysis/visualize_predictions/visualizations/barely_overlaps_panel.pdf",
+      "analysis/visualize_predictions/visualizations/complete_miss_panel.pdf",
+      "analysis/visualize_predictions/visualizations/near_perfect_overlap_panel.pdf",
+      "analysis/visualize_predictions/visualizations/overlap_iou_02_not_05_panel.pdf",
+      "analysis/visualize_predictions/visualizations/smc_HCC_1146_panel.pdf",
+      "analysis/visualize_predictions/visualizations/smc_HCC_1371_panel.pdf",
+      "analysis/visualize_predictions/visualizations/smc_hemangioma_proxy_panel.pdf",
+      "analysis/visualize_predictions/visualizations/training_pool_sweep_panel.pdf"
+    ],
+    "seconds": 4.7,
+    "private_log": "private-run-logs/28-visualize_predictions.log"
+  },
+  {
+    "script": "experiment07/ensemble_comparison.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s experiment07/ensemble_comparison.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "experiment07/results/ensemble_comparison.json",
+      "experiment07/results/ensemble_comparison.md",
+      "experiment07/results/ensemble_predictions.csv"
+    ],
+    "seconds": 19.8,
+    "private_log": "private-run-logs/29-ensemble_comparison.log"
+  },
+  {
+    "script": "experiment07/ensemble_footprint.py",
+    "cohort": "local-archives",
+    "status": "ran",
+    "missing": [],
+    "commands": [
+      "../.venv/bin/python -B -s experiment07/ensemble_footprint.py"
+    ],
+    "exit_statuses": [
+      0
+    ],
+    "returncode": 0,
+    "outputs": [
+      "experiment07/results/footprint.json"
+    ],
+    "seconds": 27.6,
+    "private_log": "private-run-logs/30-ensemble_footprint.log"
+  }
+]

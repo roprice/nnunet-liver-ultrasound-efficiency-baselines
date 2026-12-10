@@ -1,0 +1,53 @@
+Section 1 comparison findings
+
+30 entry points, 31 invocations (including --full-only), all exit 0.
+83 outputs: 62 byte-identical, 13 normalized matches, 8 strict mismatches,
+0 blocked after local staging. Git-only data supports 16 entry points; 13
+need additional saved files and the carbon report uses regenerated energy
+summary.json. Reviewer access to the archived inputs remains incomplete.
+
+Strict mismatches (see comparisons.tsv for paths and hashes):
+
+- Experiment 02 epoch figure (data_efficiency_epochs.pdf and .png): genuine
+  metric changes. The orange series changed from malignant centroid-distance
+  detection (<= 1.0 equivalent diameter) to malignant IoU > 0.2 detection.
+  The gray series changed from the fraction of normal images flagged to
+  unmatched retained components per image (IoU > 0 criterion), across all
+  pathologies. The presence-based and IoU > 0 curves and bands match.
+- Experiment 02 final-checkpoint figure (data_efficiency_report.pdf and .png):
+  the strict mismatches are presentation-only. The x-axis label changed from
+  "Training-pool size (images)" to "Training-set size (images)"; curves, bands
+  and endpoint annotations agree. See figure-text-diffs.txt for the PDF text
+  diagnostics (Ghostscript 10.07.1). The Experiment 02 Markdown and standalone
+  detection-rate report are byte-identical.
+- Energy consumption (summary.csv, .json and .md): provenance mismatch only.
+  Four instance IDs and eight provider-event IDs differ in the JSON, along
+  with the provider-events SHA-256; numeric results are unchanged. The old
+  JSON's source hash matches `git show 14be969^:analysis/compute_efficiency/compute_cost/verda_compute_events.json | shasum -a 256`;
+  the new JSON matches `shasum -a 256 analysis/compute_efficiency/compute_cost/verda_compute_events.json`
+  at the audited commit. The redaction in 14be969 accounts for the changed
+  source identity. The dependent carbon report is byte-identical.
+- Model footprint (model_footprint.json): provenance-only discrepancy. The
+  archive root and generated timestamp are allowed to vary; platform remains
+  exact under the rules (macOS 15.7.4 vs 15.8.3, both arm64). All measurements,
+  load-check results, package versions and input hashes agree.
+
+Normalization was limited to the documented rules. The PDF date rule was
+refined to account for UTC versus offset suffix length, changing only the
+date and its resulting startxref position, not any object or content stream.
+
+Execution: runs.json lists the command, arguments and exit status per
+invocation; paths are relative to the sibling regenerated/ execution clone.
+Commands ran under /usr/bin/sandbox-exec -f ../report.sb, with network and
+original checkout access denied. PYTHONPATH=., TZ=UTC, LC_ALL=en_US.UTF-8,
+MPLBACKEND=Agg, OMP_NUM_THREADS=2, OPENBLAS_NUM_THREADS=2. HOME, TMPDIR and
+MPLCONFIGDIR pointed to separate audit scratch directories. Required archive
+files were staged individually (APFS copy-on-write clones where available),
+not whole archives. See ../.. for the intact reference checkout. The audit
+work root contains jobs.json, stage.py, run_audit.py, compare.py, raw logs,
+and private-diffs/; raw logs, staged inputs and outputs were not published.
+
+Scope: saved-input generators in analysis/ and experiment07/. The canonical
+dataset builder, training/inference runners, separate manuscript checkout,
+and static reports with no current generator were not run. The experiment 07
+copy of the full training-efficiency PDF is not a separate generator output.
