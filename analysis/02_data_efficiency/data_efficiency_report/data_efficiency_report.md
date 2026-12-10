@@ -10,6 +10,8 @@ Training-pool sizes are 74, 147, 294 and 588 images; each fold trains on its tra
 
 FP/image (IoU > 0) counts retained components with no reference-mass overlap, divided by all evaluated images (malignant, benign and normal). Every retained component on a normal image is an FP. The normal-image flagged fraction is the fraction of normal images with any retained component; it is distinct from component FP/image.
 
+Both figures use centroid proximity within one equivalent diameter as the third detection criterion. The epoch figure's FP rate is the normal-image flagged fraction, not component FP/image.
+
 Predictions use the shared 8-connected component filter with minimum area int(0.0003 × image area). Every table cell and shaded band is mean ± sample SD across five fold-model rates (SD denominator n−1). Models share the same test images and overlapping training data: this SD describes model variability, not independent patient uncertainty or a confidence interval. Bands are untruncated mean ± SD; axes start at zero.
 
 ## Final150 training-pool sweep

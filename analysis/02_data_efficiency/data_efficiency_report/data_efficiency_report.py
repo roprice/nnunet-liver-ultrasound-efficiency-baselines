@@ -20,7 +20,9 @@ SERIES = [
     ("IoU > 0.2", "overlap_detection_iou_02_flag", "#eb6834", "^", "-"),
     ("FP/image (IoU > 0)", "overlap_detection_iou_00_fp_count", "#898781", "D", "--"),
     ("Normal images flagged", "triage_detection_flag", "#898781", "D", "--"),
+    ("Centroid ≤ 1.0", "centroid_detection_deq_100_flag", "#eb6834", "^", "-"),
 ]
+PAPER_DETECTION = (0, 1, 5)
 
 
 def summarize(rows, manifest, snapshot):
@@ -56,7 +58,7 @@ def summarize(rows, manifest, snapshot):
                 if not malignant or not normal:
                     raise RuntimeError("Missing malignant or normal cohort")
                 for index, (_, field, *_) in enumerate(SERIES):
-                    population = malignant if index < 3 else (fold_rows if index == 3 else normal)
+                    population = fold_rows if index == 3 else (normal if index == 4 else malignant)
                     values[index].append(statistics.mean(getattr(r, field) for r in population))
             results[checkpoint, size] = {
                 "stats": [(statistics.mean(v), statistics.stdev(v)) for v in values],
@@ -67,9 +69,11 @@ def summarize(rows, manifest, snapshot):
     return results, counts
 
 
-def curves(ax, x, results, indices):
+def curves(ax, x, results, indices, normal_label=None):
     for index in indices:
         label, _, color, marker, style = SERIES[index]
+        if index == 4 and normal_label is not None:
+            label = normal_label
         means = [r["stats"][index][0] for r in results]
         sds = [r["stats"][index][1] for r in results]
         ax.plot(x, means, label=label, color=color, marker=marker, linestyle=style, linewidth=2)
@@ -79,15 +83,22 @@ def curves(ax, x, results, indices):
     ax.grid(axis="y", alpha=.25)
 
 
+def save_figure(fig, name):
+    fig.savefig(HERE / f"{name}.png", dpi=200)
+    with matplotlib.rc_context({"pdf.fonttype": 42}):
+        fig.savefig(HERE / f"{name}.pdf", metadata={"CreationDate": None})
+    plt.close(fig)
+
+
 def charts(results):
     final = [results["final", size] for size in rates.SIZES]
     fig, axes = plt.subplots(2, 1, figsize=(9, 7), sharex=True, layout="constrained")
-    curves(axes[0], rates.SIZES, final, range(3))
+    curves(axes[0], rates.SIZES, final, PAPER_DETECTION)
     curves(axes[1], rates.SIZES, final, [4])
     axes[0].set(ylabel="Malignant detection rate", ylim=(0, 1.05), title="Data efficiency: final checkpoint (150 epochs)")
     axes[1].set(ylabel="Normal-image flagged fraction", xlabel="Training-set size (images)", ylim=(0, 1.05))
-    endpoint_text_colors = {0: "#18713e", 1: "#1c57a0", 2: "#b04a22", 4: "#5e5c58"}
-    for ax, indices, offsets in ((axes[0], range(3), [16, 0, -16]),
+    endpoint_text_colors = {0: "#18713e", 1: "#1c57a0", 5: "#b04a22", 4: "#5e5c58"}
+    for ax, indices, offsets in ((axes[0], PAPER_DETECTION, [16, 0, -16]),
                                  (axes[1], [4], [0])):
         for index, offset in zip(indices, offsets):
             mean = final[-1]["stats"][index][0]
@@ -100,26 +111,22 @@ def charts(results):
         ax.tick_params(axis="y", which="minor", left=False, labelleft=False)
         ax.grid(axis="y", which="minor", alpha=.25)
         ax.legend(fontsize=9)
-    fig.savefig(HERE / "data_efficiency_report.png", dpi=200)
-    fig.savefig(HERE / "data_efficiency_report.pdf")
-    plt.close(fig)
+    save_figure(fig, "data_efficiency_report")
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True, sharey=True, layout="constrained")
     for ax, size in zip(axes.flat, rates.SIZES):
         points = [results[checkpoint, size] for checkpoint in CHECKPOINTS[:-1]]
-        curves(ax, [5, 25, 75, 100, 125, 150], points, range(4))
-        ax.set(title=f"Training set: {size} images", xlabel="Training epochs", ylabel="Detection rate / FP per image", ylim=(0, 1.05))
+        curves(ax, [5, 25, 75, 100, 125, 150], points, (*PAPER_DETECTION, 4), normal_label="FP rate")
+        ax.set(title=f"Training set: {size} images", xlabel="Training epochs", ylabel="Detection rate / FP rate", ylim=(0, 1.05))
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside upper center", ncol=4, fontsize=9)
-    fig.savefig(HERE / "data_efficiency_epochs.png", dpi=200)
-    fig.savefig(HERE / "data_efficiency_epochs.pdf")
-    plt.close(fig)
+    save_figure(fig, "data_efficiency_epochs")
 
 
 def table(results, checkpoint):
     lines = ["| Training pool | Malignant triage | Malignant IoU > 0 | Malignant IoU > 0.2 | FP/image (IoU > 0) | Normal flagged fraction |",
              "|---|---|---|---|---|---|"]
     for size in rates.SIZES:
-        cells = [f"{mean:.3f} ± {sd:.3f}" for mean, sd in results[checkpoint, size]["stats"]]
+        cells = [f"{mean:.3f} ± {sd:.3f}" for mean, sd in results[checkpoint, size]["stats"][:5]]
         lines.append(f"| {size} | " + " | ".join(cells) + " |")
     return lines
 
@@ -135,6 +142,7 @@ def main():
              f"The same {sum(counts.values())} unique test images ({counts['malignant']} malignant, {counts['benign']} benign, {counts['normal']} normal) are evaluated by every model. Repeated model evaluations are not additional unique cases.", "",
              "Training-pool sizes are 74, 147, 294 and 588 images; each fold trains on its training portion of that pool. Detection rates use only malignant images. Triage means any retained predicted mass component, regardless of location. Overlap detection requires at least one retained component with IoU strictly greater than 0 or 0.2 against the full reference mass mask.", "",
              "FP/image (IoU > 0) counts retained components with no reference-mass overlap, divided by all evaluated images (malignant, benign and normal). Every retained component on a normal image is an FP. The normal-image flagged fraction is the fraction of normal images with any retained component; it is distinct from component FP/image.", "",
+             "Both figures use centroid proximity within one equivalent diameter as the third detection criterion. The epoch figure's FP rate is the normal-image flagged fraction, not component FP/image.", "",
              "Predictions use the shared 8-connected component filter with minimum area int(0.0003 × image area). Every table cell and shaded band is mean ± sample SD across five fold-model rates (SD denominator n−1). Models share the same test images and overlapping training data: this SD describes model variability, not independent patient uncertainty or a confidence interval. Bands are untruncated mean ± SD; axes start at zero.", "",
              "## Final150 training-pool sweep", "",
              "Fixed 150-epoch checkpoints provide the main size comparison. No winning-size selection rule is imposed.", "",
