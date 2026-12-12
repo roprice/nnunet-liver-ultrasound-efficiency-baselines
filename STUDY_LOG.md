@@ -1,5 +1,12 @@
 # Study log
 
+## 2026-12-07
+_Estimated development effort: 5 through today, 229 total_
+
+Created pre-launch audit, hugging face repo, zenodo repo.
+
+Audit records created multiple steps prior to launch repository directory to ensure reproducibility of study. [Audit plan](./FINAL_AUDITS.md)
+
 
 ## 2026-12-07
 _Estimated development effort: 3 through today, 224 total_
