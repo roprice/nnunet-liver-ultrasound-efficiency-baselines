@@ -54,12 +54,18 @@ The runbooks describe the required inputs, software, hardware, and commands for 
 
 [Download the final nnU-Net checkpoints on Hugging Face](https://huggingface.co/rhpg/low-cost-liver-mass-detection-on-ultrasound). These checkpoints support inference without retraining. Intermediate training milestones are not included in that download.
 
+[Milestone checkpoints and other archived run outputs](https://doi.org/10.5281/zenodo.25031487). Milestone checkpoints and other archived run outputs (prediction masks, timing logs, energy telemetry) are archived on Zenodo.
+
+SMC-LUD dataset images must be obtained from the original record.
+
 
 ## Data 
 
-AUL dataset (CC BY 4.0): \url{https://doi.org/10.5281/zenodo.7272660}
+[SMC-LUD dataset](https://doi.org/10.6084/m9.figshare.31112716). The SMC-LUD Figshare record lists CC BY 4.0. The dataset description and accompanying paper specify non-commercial research use only.
 
-SMC-LUD dataset: \url{https://doi.org/10.6084/m9.figshare.31112716}. The SMC-LUD Figshare record lists CC BY 4.0. The dataset description and accompanying paper specify non-commercial research use only.
+[AUL dataset (CC BY 4.0)](https://doi.org/10.5281/zenodo.7272660)
+
+
 
 
 ## Licence
