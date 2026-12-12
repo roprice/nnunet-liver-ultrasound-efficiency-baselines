@@ -2,7 +2,7 @@
 
 Experiments 01–04: **28.278 kWh** of observed GPU electricity.
 
-This is telemetry-derived GPU energy, not measured whole-server or total cloud electricity. Missing telemetry is not estimated. Setup, idle, recovery, failed work, and post-run monitoring remain included wherever instance telemetry exists. Compute-cost time exclusions are not applied.
+This is telemetry-derived GPU energy, not measured whole-server or total cloud electricity. Missing telemetry is not estimated. Setup, idle, recovery, failed work, and post-run monitoring remain included in the full-recording total wherever instance telemetry exists. The manuscript workload subtotal below applies separate time exclusions.
 
 | Experiment | GPU | Location | Observed GPU kWh |
 |---|---|---|---:|
@@ -12,7 +12,28 @@ This is telemetry-derived GPU energy, not measured whole-server or total cloud e
 | 04_gaussian_noise_ablation | NVIDIA RTX 6000 Ada Generation | FIN-02 | 1.846 |
 | TOTAL | | | 28.278 |
 
-## Telemetry coverage
+## Manuscript workload accounting
+
+Keep recorded setup and workload from `recording_started` to the final runner's `End time`; exclude post-run monitoring and documented stoppages. In Experiment 02 the excluded window runs from the end of the failed attempt to the recovery start; in Experiment 04 stage-monitor timestamps bracket the interruption. Integrate only accepted trapezoids whose two endpoints fall in the same retained window, without gap filling or boundary extrapolation.
+
+CO₂ uses the 2025 Finnish consumption-average proxy (26 g CO₂/kWh; see `speculative_carbon_footprint.md` for sources); the adjusted estimate uses provider-reported PUE. Excludes Experiment 06's unmonitored A100 run. Totals use unrounded inputs.
+
+| Experiment | Workload GPU kWh | GPU-only CO₂ kg | PUE-adjusted CO₂ kg |
+|---|---:|---:|---:|
+| 01_training_efficiency | 17.146 | 0.446 | 0.535 |
+| 02_data_efficiency | 6.290 | 0.164 | 0.196 |
+| 03_augmentation_ablation | 2.592 | 0.067 | 0.088 |
+| 04_gaussian_noise_ablation | 1.803 | 0.047 | 0.061 |
+| TOTAL | 27.832 | 0.724 | 0.880 |
+
+Retained windows (UTC):
+
+- 01_training_efficiency: 2026-10-03T03:42:20Z to 2026-10-05T16:44:10Z.
+- 02_data_efficiency: 2026-10-10T19:46:51Z to 2026-10-11T07:38:21.319474Z; 2026-10-11T17:39:57Z to 2026-10-12T05:56:08Z.
+- 03_augmentation_ablation: 2026-10-14T02:13:44Z to 2026-10-14T11:54:51Z.
+- 04_gaussian_noise_ablation: 2026-10-14T19:32:04Z to 2026-10-14T21:12:03.696000Z; 2026-10-14T22:25:28.720000Z to 2026-10-15T03:35:27Z.
+
+## Telemetry coverage (full recordings)
 
 Coverage is accepted interval time divided by the first-to-last valid sample span, not the provider lifecycle. Durations below are seconds; totals sum experiments, not a shared wall-clock window.
 
@@ -34,12 +55,12 @@ Hosts from archived inference settings are matched to explicit provider instance
 
 | Experiment | Host | Instance UUID | Unobserved lifecycle s |
 |---|---|---|---:|
-| 01_training_efficiency | happy-seed-rings-fin-01 | 6c87a39f-3534-4b7a-88d6-26a0a84c4a14 | 4215.749 |
-| 02_data_efficiency | pale-face-welcomes-fin-01 | ba717a0e-f765-4bc4-889d-dd929496919a | 35842.942 |
-| 03_augmentation_ablation | hard-rain-embraces-fin-02 | 98d9f476-6f62-4fa4-a757-2b656718662a | 3283.575 |
-| 04_gaussian_noise_ablation | loud-game-writes-fin-02 | 95bdaa14-4578-4295-a08f-f1c1f555db73 | 2846.568 |
+| 01_training_efficiency | happy-seed-rings-fin-01 | instance-04 | 4215.749 |
+| 02_data_efficiency | pale-face-welcomes-fin-01 | instance-03 | 35842.942 |
+| 03_augmentation_ablation | hard-rain-embraces-fin-02 | instance-02 | 3283.575 |
+| 04_gaussian_noise_ablation | loud-game-writes-fin-02 | instance-01 | 2846.568 |
 
-Recording events have whole-second precision. The latest `recording_ended` is used for recording duration; all events, including duplicates, are retained. Energy uses sample boundaries without clipping to these events.
+Recording events have whole-second precision. The latest `recording_ended` is used for recording duration; all events, including duplicates, are retained. Full-recording energy uses sample boundaries without clipping to these events.
 
 | Experiment | First sample minus recording start s | Last sample minus recording end s |
 |---|---:|---:|
@@ -71,7 +92,7 @@ Not calculated; published PUE is contextual metadata, not a whole-instance energ
 - Renewable electricity claims do not supply a numerical emissions factor or establish zero emissions.
 - GPU energy multiplied by PUE does not include non-GPU IT energy and is not total cloud electricity consumption.
 
-No carbon footprint is assigned. A carbon estimate needs sourced emissions factors with units, period, geography, and location-based/market-based or lifecycle accounting scope. A broader cloud-energy estimate also needs non-GPU IT consumption or a documented allocation model.
+No carbon footprint is assigned to the full recordings in this report. A broader cloud-energy estimate also needs non-GPU IT consumption or a documented allocation model.
 
 ## Method and reproducibility
 
@@ -92,7 +113,7 @@ python3 -m unittest discover -s analysis/compute_efficiency/energy_consumption -
 
 `--project-root`, `--datacenter-metadata`, `--gpu-timezone`, `--max-gap-seconds`, and `--output-dir` override defaults. `--force` replaces generated reports only. No raw inputs are modified.
 
-`summary.csv` has one row per experiment. `summary.json` preserves unrounded values, totals, gap intervals, rejected rows, recording events, lifecycle bounds, and input paths with SHA256 hashes.
+`summary.csv` has one row per experiment. `summary.json` preserves unrounded values, totals, the manuscript workload windows, gap intervals, rejected rows, recording events, lifecycle bounds, and input paths with SHA256 hashes.
 
 ### Source paths
 
@@ -102,12 +123,19 @@ python3 -m unittest discover -s analysis/compute_efficiency/energy_consumption -
 - 01_training_efficiency telemetry: `archives/01_training_efficiency/repo/logs/01_training_efficiency/gpu_monitor_instance.csv`.
 - 01_training_efficiency recording_events: `archives/01_training_efficiency/repo/logs/01_training_efficiency/gpu_events.csv`.
 - 01_training_efficiency hardware_settings: `archives/01_training_efficiency/repo/logs/01_training_efficiency/inference/fold0/inference_settings_cuda_fold0.json`.
+- 01_training_efficiency workload_runner_log: `archives/01_training_efficiency/repo/training_efficiency.log`.
 - 02_data_efficiency telemetry: `archives/02_data_efficiency/repo/logs/02_data_efficiency/gpu_monitor_instance.csv`.
 - 02_data_efficiency recording_events: `archives/02_data_efficiency/repo/logs/02_data_efficiency/gpu_events.csv`.
 - 02_data_efficiency hardware_settings: `archives/02_data_efficiency/repo/logs/02_data_efficiency/inference/size588/fold4/inference_settings_cuda_fold4.json`.
+- 02_data_efficiency workload_runner_log: `archives/02_data_efficiency/repo/logs/data_efficiency_runner.log`.
+- 02_data_efficiency workload_recovery: `archives/02_data_efficiency/repo/logs/02_data_efficiency/recovery_restart_size294_fold3/recovery.json`.
 - 03_augmentation_ablation telemetry: `archives/03_augmentation_ablation/repo/logs/03_augmentation_ablation/gpu_monitor_instance.csv`.
 - 03_augmentation_ablation recording_events: `archives/03_augmentation_ablation/repo/logs/03_augmentation_ablation/gpu_events.csv`.
 - 03_augmentation_ablation hardware_settings: `archives/03_augmentation_ablation/repo/logs/03_augmentation_ablation/inference/size588/fold0/inference_settings_cuda_fold0.json`.
+- 03_augmentation_ablation workload_runner_log: `archives/03_augmentation_ablation/repo/logs/augmentation_ablation_runner.log`.
 - 04_gaussian_noise_ablation telemetry: `archives/04_gaussian_noise_ablation/repo/logs/04_gaussian_noise_ablation/gpu_monitor_instance.csv`.
 - 04_gaussian_noise_ablation recording_events: `archives/04_gaussian_noise_ablation/repo/logs/04_gaussian_noise_ablation/gpu_events.csv`.
 - 04_gaussian_noise_ablation hardware_settings: `archives/04_gaussian_noise_ablation/repo/logs/04_gaussian_noise_ablation/inference/size588/fold0/inference_settings_cuda_fold0.json`.
+- 04_gaussian_noise_ablation workload_runner_log: `archives/04_gaussian_noise_ablation/repo/logs/gaussian_noise_ablation_recovery.log`.
+- 04_gaussian_noise_ablation workload_pre_interruption_trace: `archives/04_gaussian_noise_ablation/repo/logs/04_gaussian_noise_ablation/gpu_predict_best_size588_fold0.csv`.
+- 04_gaussian_noise_ablation workload_post_interruption_trace: `archives/04_gaussian_noise_ablation/repo/logs/04_gaussian_noise_ablation/gpu_benchmark_size588_fold0.csv`.

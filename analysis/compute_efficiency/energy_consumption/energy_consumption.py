@@ -11,6 +11,10 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+if __package__:
+    from .speculative_carbon_footprint import FINGRID_2025_G_CO2_PER_KWH
+else:
+    from speculative_carbon_footprint import FINGRID_2025_G_CO2_PER_KWH
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -22,6 +26,10 @@ EXPERIMENTS = (
     ("04_gaussian_noise_ablation", "inference/size588/fold0/inference_settings_cuda_fold0.json"),
 )
 REPORT_FILES = ("summary.md", "summary.csv", "summary.json")
+RUNNER_LOGS = dict(zip((name for name, _ in EXPERIMENTS), (
+    "training_efficiency.log", "logs/data_efficiency_runner.log",
+    "logs/augmentation_ablation_runner.log", "logs/gaussian_noise_ablation_recovery.log",
+)))
 CSV_FIELDS = (
     "experiment", "gpu_model", "hostname", "instance_id", "location_code",
     "recording_seconds", "trace_span_seconds", "observed_seconds", "gap_seconds",
@@ -66,12 +74,13 @@ def evidence(path, root):
     }
 
 
-def read_trace(path, zone, max_gap_seconds=2.0):
+def read_trace(path, zone, max_gap_seconds=2.0, *, workload_windows=()):
     if not math.isfinite(max_gap_seconds) or max_gap_seconds <= 0:
         raise ValueError("max-gap-seconds must be finite and positive")
     previous = first = None
     sample_count = 0
     energy_segments, observed_intervals, gaps, rejected = [], [], [], []
+    workload_energy, workload_intervals = [], []
     rejected_since_previous = False
     with path.open(newline="") as stream:
         reader = csv.DictReader(stream, skipinitialspace=True)
@@ -111,7 +120,11 @@ def read_trace(path, zone, max_gap_seconds=2.0):
                     })
                 else:
                     observed_intervals.append(seconds)
-                    energy_segments.append((previous[1] + power) * seconds / 2)
+                    joules = (previous[1] + power) * seconds / 2
+                    energy_segments.append(joules)
+                    if any(start <= previous[0] < stamp <= end for start, end in workload_windows):
+                        workload_intervals.append(seconds)
+                        workload_energy.append(joules)
             previous = (stamp, power)
             rejected_since_previous = False
             sample_count += 1
@@ -120,7 +133,7 @@ def read_trace(path, zone, max_gap_seconds=2.0):
     seconds = math.fsum(observed_intervals)
     span = (previous[0] - first).total_seconds()
     energy_ws = math.fsum(energy_segments)
-    return {
+    trace = {
         "trace_start_utc": iso(first), "trace_end_utc": iso(previous[0]),
         "trace_span_seconds": span, "observed_seconds": seconds,
         "gap_seconds": math.fsum(gap["seconds"] for gap in gaps),
@@ -130,6 +143,10 @@ def read_trace(path, zone, max_gap_seconds=2.0):
         "mean_observed_power_w": energy_ws / seconds if seconds else None,
         "max_accepted_interval_seconds": max(observed_intervals, default=None),
     }
+    if workload_windows:
+        trace["workload"] = {"gpu_kwh": math.fsum(workload_energy) / 3_600_000,
+                             "observed_seconds": math.fsum(workload_intervals)}
+    return trace
 
 
 def read_recording(path):
@@ -149,6 +166,49 @@ def read_recording(path):
         raise ValueError(f"Invalid recording bounds: {path}")
     return {"start_utc": iso(start), "end_utc": iso(end),
             "seconds": (end - start).total_seconds(), "events": events}
+
+
+def stage_boundary(path, zone, *, last=False):
+    with path.open(newline="") as stream:
+        rows = csv.DictReader(stream)
+        row = next(rows, None)
+        if row is None:
+            raise ValueError(f"No stage telemetry samples: {path}")
+        if last:
+            for row in rows:
+                pass
+    return gpu_time(row["timestamp"].strip(), zone)
+
+
+def workload_bounds(name, logs, recording, zone):
+    runner = logs.parents[1] / RUNNER_LOGS[name]
+    finishes = re.findall(r"^End time: (.+)$", runner.read_text(), re.MULTILINE)
+    if not finishes:
+        raise ValueError(f"No runner finish timestamp: {runner}")
+    start, end = utc_time(recording["start_utc"]), utc_time(finishes[-1])
+    if not start < end <= utc_time(recording["end_utc"]):
+        raise ValueError(f"Runner finish outside recording window: {name}")
+    sources = {"workload_runner_log": runner}
+    if name == "02_data_efficiency":
+        recovery = logs / "recovery_restart_size294_fold3/recovery.json"
+        failed_end = json.loads(recovery.read_text())["failed_attempt_end_unix"]
+        restarts = [utc_time(event["utc"]) for event in recording["events"]
+                    if event["event"] == "recovery_size294_fold3_started"]
+        if len(restarts) != 1:
+            raise ValueError(f"Expected one Experiment 02 recovery start: {logs}")
+        lower, upper = datetime.fromtimestamp(failed_end, timezone.utc), restarts[0]
+        sources["workload_recovery"] = recovery
+    elif name == "04_gaussian_noise_ablation":
+        prediction = logs / "gpu_predict_best_size588_fold0.csv"
+        benchmark = logs / "gpu_benchmark_size588_fold0.csv"
+        lower = stage_boundary(prediction, zone, last=True)
+        upper = stage_boundary(benchmark, zone)
+        sources.update(workload_pre_interruption_trace=prediction, workload_post_interruption_trace=benchmark)
+    else:
+        return [(start, end)], sources
+    if not start < lower < upper < end:
+        raise ValueError(f"Invalid workload exclusion bounds: {name}")
+    return [(start, lower), (upper, end)], sources
 
 
 def match_instance(events, hostname):
@@ -201,8 +261,18 @@ def build_summary(root=ROOT, metadata_path=HERE / "datacenter_metadata.json",
         instance = match_instance(provider_events, settings["host"])
         location = metadata["locations"][instance["location_code"]]
         trace_path, events_path = logs / "gpu_monitor_instance.csv", logs / "gpu_events.csv"
-        trace = read_trace(trace_path, zone, max_gap_seconds)
         recording = read_recording(events_path)
+        windows, sources = workload_bounds(name, logs, recording, zone)
+        trace = read_trace(trace_path, zone, max_gap_seconds, workload_windows=windows)
+        workload = trace["workload"]
+        if not workload["observed_seconds"]:
+            raise ValueError(f"No usable telemetry in workload window: {name}")
+        workload.update({
+            "windows_utc": [{"start": iso(start), "end": iso(end)} for start, end in windows],
+            "window_seconds": math.fsum((end - start).total_seconds() for start, end in windows),
+            "gpu_co2_kg": workload["gpu_kwh"] * FINGRID_2025_G_CO2_PER_KWH / 1000,
+        })
+        workload["pue_adjusted_co2_kg"] = workload["gpu_co2_kg"] * location["published_pue"]
         first, last = utc_time(trace["trace_start_utc"]), utc_time(trace["trace_end_utc"])
         created, deleted = utc_time(instance["created_utc"]), utc_time(instance["deleted_utc"])
         if not created <= first < last <= deleted:
@@ -218,7 +288,8 @@ def build_summary(root=ROOT, metadata_path=HERE / "datacenter_metadata.json",
             "lifecycle_unobserved_seconds": instance["lifecycle_seconds"] - trace["observed_seconds"],
             "sources": {"telemetry": evidence(trace_path, root),
                         "recording_events": evidence(events_path, root),
-                        "hardware_settings": evidence(settings_path, root)},
+                         "hardware_settings": evidence(settings_path, root),
+                         **{key: evidence(path, root) for key, path in sources.items()}},
         })
     totals = {key: math.fsum(row[key] for row in experiments) for key in (
         "gpu_kwh", "recording_seconds", "trace_span_seconds", "observed_seconds", "gap_seconds",
@@ -248,7 +319,41 @@ def build_summary(root=ROOT, metadata_path=HERE / "datacenter_metadata.json",
         "estimates": {"pue_adjusted_kwh": None, "carbon_kgco2e": None,
                       "status": "Not calculated; published PUE is contextual metadata, not a whole-instance energy model. No emissions factors supplied."},
         "experiments": experiments, "totals": totals,
+        "manuscript_workload": {
+            "fingrid_2025_g_co2_per_kwh": FINGRID_2025_G_CO2_PER_KWH,
+            "totals": {key: math.fsum(row["workload"][key] for row in experiments) for key in (
+                "window_seconds", "observed_seconds", "gpu_kwh", "gpu_co2_kg", "pue_adjusted_co2_kg",
+            )},
+        },
     }
+
+
+def workload_table_row(label, row):
+    return (f"| {label} | {row['gpu_kwh']:.3f} | {row['gpu_co2_kg']:.3f} | "
+            f"{row['pue_adjusted_co2_kg']:.3f} |")
+
+
+def render_workload(summary):
+    workload = summary["manuscript_workload"]
+    lines = ["## Manuscript workload accounting", "",
+             "Keep recorded setup and workload from `recording_started` to the final runner's `End time`; "
+             "exclude post-run monitoring and documented stoppages. In Experiment 02 the excluded window "
+             "runs from the end of the failed attempt to the recovery start; in Experiment 04 stage-monitor "
+             "timestamps bracket the interruption. Integrate only accepted trapezoids whose two endpoints "
+             "fall in the same retained window, without gap filling or boundary extrapolation.", "",
+             f"CO₂ uses the 2025 Finnish consumption-average proxy ({workload['fingrid_2025_g_co2_per_kwh']:g} "
+             "g CO₂/kWh; see `speculative_carbon_footprint.md` for sources); the adjusted estimate uses "
+             "provider-reported PUE. Excludes Experiment 06's unmonitored A100 run. Totals use unrounded inputs.", "",
+             "| Experiment | Workload GPU kWh | GPU-only CO₂ kg | PUE-adjusted CO₂ kg |",
+             "|---|---:|---:|---:|"]
+    for row in summary["experiments"]:
+        lines.append(workload_table_row(row["experiment"], row["workload"]))
+    lines.extend([workload_table_row("TOTAL", workload["totals"]), "", "Retained windows (UTC):", ""])
+    for row in summary["experiments"]:
+        windows = row["workload"]["windows_utc"]
+        intervals = "; ".join(f"{window['start']} to {window['end']}" for window in windows)
+        lines.append(f"- {row['experiment']}: {intervals}.")
+    return lines
 
 
 def render_markdown(summary):
@@ -258,13 +363,15 @@ def render_markdown(summary):
         f"Experiments 01–04: **{summary['totals']['gpu_kwh']:.3f} kWh** of observed GPU electricity.", "",
         "This is telemetry-derived GPU energy, not measured whole-server or total cloud electricity. "
         "Missing telemetry is not estimated. Setup, idle, recovery, failed work, and post-run monitoring "
-        "remain included wherever instance telemetry exists. Compute-cost time exclusions are not applied.", "",
+        "remain included in the full-recording total wherever instance telemetry exists. "
+        "The manuscript workload subtotal below applies separate time exclusions.", "",
         "| Experiment | GPU | Location | Observed GPU kWh |",
         "|---|---|---|---:|",
     ]
     for row in summary["experiments"]:
         lines.append(f"| {row['experiment']} | {row['gpu_model']} | {row['location_code']} | {row['gpu_kwh']:.3f} |")
-    lines.extend([f"| TOTAL | | | {summary['totals']['gpu_kwh']:.3f} |", "", "## Telemetry coverage", "",
+    lines.extend([f"| TOTAL | | | {summary['totals']['gpu_kwh']:.3f} |", "", *render_workload(summary),
+                  "", "## Telemetry coverage (full recordings)", "",
                   "Coverage is accepted interval time divided by the first-to-last valid sample span, "
                   "not the provider lifecycle. Durations below are seconds; totals sum experiments, not a shared wall-clock window.", "",
                   "| Experiment | Recording s | Trace span s | Observed s | Gap s | Coverage % | Rejected rows |",
@@ -290,7 +397,7 @@ def render_markdown(summary):
     for row in summary["experiments"]:
         lines.append(f"| {row['experiment']} | {row['hostname']} | {row['instance_id']} | {row['lifecycle_unobserved_seconds']:.3f} |")
     lines.extend(["", "Recording events have whole-second precision. The latest `recording_ended` is used for recording duration; "
-                  "all events, including duplicates, are retained. Energy uses sample boundaries without clipping to these events.", "",
+                   "all events, including duplicates, are retained. Full-recording energy uses sample boundaries without clipping to these events.", "",
                   "| Experiment | First sample minus recording start s | Last sample minus recording end s |",
                   "|---|---:|---:|"])
     for row in summary["experiments"]:
@@ -311,8 +418,7 @@ def render_markdown(summary):
         lines.append(f"- {source['url']} — retrieved {source['retrieved_date']}{updated}. {source['role']}.")
     lines.extend(["", "## Estimates and limitations", "", summary["estimates"]["status"], ""])
     lines.extend(f"- {note}" for note in metadata["limitations"])
-    lines.extend(["", "No carbon footprint is assigned. A carbon estimate needs sourced emissions factors with units, "
-                  "period, geography, and location-based/market-based or lifecycle accounting scope. "
+    lines.extend(["", "No carbon footprint is assigned to the full recordings in this report. "
                   "A broader cloud-energy estimate also needs non-GPU IT consumption or a documented allocation model.", "",
                   "## Method and reproducibility", "",
                   f"{method['integration']}. Only positive intervals at most {method['max_gap_seconds']:g} s "
@@ -329,7 +435,8 @@ def render_markdown(summary):
                   "`--project-root`, `--datacenter-metadata`, `--gpu-timezone`, `--max-gap-seconds`, and `--output-dir` "
                   "override defaults. `--force` replaces generated reports only. No raw inputs are modified.", "",
                   "`summary.csv` has one row per experiment. `summary.json` preserves unrounded values, totals, "
-                  "gap intervals, rejected rows, recording events, lifecycle bounds, and input paths with SHA256 hashes.", "",
+                   "the manuscript workload windows, gap intervals, rejected rows, recording events, lifecycle bounds, "
+                   "and input paths with SHA256 hashes.", "",
                   "### Source paths", ""])
     for name, source in summary["sources"].items():
         lines.append(f"- {name}: `{source['path']}`.")
