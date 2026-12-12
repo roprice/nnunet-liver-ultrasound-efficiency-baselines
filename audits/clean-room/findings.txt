@@ -17,17 +17,19 @@ Strict mismatches (see comparisons.tsv for paths and hashes):
 - Experiment 02 final-checkpoint figure (data_efficiency_report.pdf and .png):
   the strict mismatches are presentation-only. The x-axis label changed from
   "Training-pool size (images)" to "Training-set size (images)"; curves, bands
-  and endpoint annotations agree. See figure-text-diffs.txt for the PDF text
-  diagnostics (Ghostscript 10.07.1). The Experiment 02 Markdown and standalone
+  and endpoint annotations agree (PDF text checked with Ghostscript 10.07.1).
+  The Experiment 02 Markdown and standalone
   detection-rate report are byte-identical.
-- Energy consumption (summary.csv, .json and .md): provenance mismatch only.
+- Energy consumption (summary.csv, .json and .md): accepted provenance-only
+  differences; values match.
   Four instance IDs and eight provider-event IDs differ in the JSON, along
   with the provider-events SHA-256; numeric results are unchanged. The old
   JSON's source hash matches `git show 14be969^:analysis/compute_efficiency/compute_cost/verda_compute_events.json | shasum -a 256`;
   the new JSON matches `shasum -a 256 analysis/compute_efficiency/compute_cost/verda_compute_events.json`
   at the audited commit. The redaction in 14be969 accounts for the changed
   source identity. The dependent carbon report is byte-identical.
-- Model footprint (model_footprint.json): provenance-only discrepancy. The
+- Model footprint (model_footprint.json): accepted provenance-only difference;
+  values match. The
   archive root and generated timestamp are allowed to vary; platform remains
   exact under the rules (macOS 15.7.4 vs 15.8.3, both arm64). All measurements,
   load-check results, package versions and input hashes agree.
@@ -51,3 +53,34 @@ Scope: saved-input generators in analysis/ and experiment07/. The canonical
 dataset builder, training/inference runners, separate manuscript checkout,
 and static reports with no current generator were not run. The experiment 07
 copy of the full training-efficiency PDF is not a separate generator output.
+
+Figure follow-up (a3e81eb): neither initial mismatch changed values for an
+unchanged metric and configuration. The paper's epoch plot used the committed
+metric choices; its final-checkpoint plot used centroid proximity (0.936 at
+588 images), not IoU > 0.2 (0.899). The revised generator reproduces the paper's
+series, axis wording, mean curves and SD bands. Both regenerated PDFs were
+verified byte-for-byte against the updated local paper/assets/ PDFs. The PNGs
+and generated Markdown were also refreshed. The original counts above still
+describe the audited commit, not these follow-up changes.
+
+Zenodo packaging proposal (no archives created):
+
+- archive_manifest.tsv lists 20,570 distinct archived files opened by the 14
+  local-archive entry points, with 14,943,730,456 bytes before compression.
+  The carbon report reads the regenerated energy summary rather than an
+  archived file, so only 13 entry points appear as direct consumers.
+- Use two ZIP64 files for AUL checkpoints and their required model metadata
+  (two training-pool sizes per file), plus one ZIP for other non-SMC inputs
+  (masks, images, logs, telemetry, and timing). Use only manifest paths and
+  retain the repository-relative layout. The non-SMC payload is
+  14,905,904,027 bytes before compression. Review logs before distribution.
+- If redistribution is permitted, add a separate ZIP for the 9,829
+  SMC-derived files (36,661,141 bytes) with the SMC non-commercial notice.
+  Otherwise leave them out and document how eligible reviewers can obtain
+  them. Exclude all nine raw SMC image files (1,165,288 bytes), including the
+  prepared ultrasound pixels. The affected prediction panels still need
+  those images locally. With the optional derived bundle the input payload
+  is 14,942,565,168 bytes before compression, well below 50 GB.
+- Include the checksum manifest, install pins, and extraction instructions
+  with the record. Keep the tracked prediction snapshot and report reference
+  outputs in Git rather than duplicating them in the archive bundles.

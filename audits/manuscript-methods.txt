@@ -1,0 +1,162 @@
+Section 2 Methods verification
+Scope: requested detection rules and their edge cases, checked against local
+code and saved outputs. Citations are repository-relative file:line ranges.
+
+1. Noise floor and connectivity — value verified; implementation details omitted.
+   paper/paper.tex:194,216–222 gives the presence/normal-image rules and the
+   0.03% floor. For a 2-D mask, the builder takes only label 2 as mass, labels
+   8-connected areas (diagonals connect), and retains each area independently
+   iff its pixel count is >= int(0.0003 * height * width). This is the full
+   image area, not liver area; the cutoff is rounded down, and equality is
+   retained. When the integer minimum is 0 or 1, no nonempty area is removed;
+   no input mass pixels means no flag. Reference masks are not noise-filtered.
+   Sources: analysis/predictions_dataset/constants.py:3;
+   analysis/predictions_dataset/build_predictions_dataset.py:52–58,168–178,
+   316–324,1040–1054,1074–1083,1131–1159. Multiple retained areas on a normal
+   still count as one flagged normal image; component FP counts are separate.
+
+   The sweep implements the same cutoff/connectivity and includes zero floor.
+   The 0.02%, 0.03%, 0.04% out-of-fold normal counts were 9, 9, 8 of 80;
+   removal is monotonic, so the two 9s are the same images. At 0.04% versus
+   0.03%, two more any-overlap and two more centroid <=1.0 detections were
+   lost among 508 mass-positive images. Test normal fold means were 0.150
+   versus 0.170 at 0.03% versus 0.02%. The saved aggregate supports the
+   tradeoff in Methods, but does not verify the author's visual speckle
+   judgments. The builder's preliminary-selection comment at 53–56 refers
+   to a different preliminary rationale; it is not the reported OOF sweep.
+   Sources: analysis/01_training_efficiency/noise_floor_analysis/
+   noise_floor_analysis.py:37–51,82–98,185–218 and noise_floor_analysis.md:7–17,
+   19–37 in the same directory.
+
+2. Per-area IoU and assignment — verified; clarify union and multi-area rule.
+   paper/paper.tex:196–204 matches image detection at strict >0, >0.2 and
+   >0.5. For each retained predicted area P, IoU is |P intersect G| / |P union G|
+   with G the full annotated mass mask, even if G has disconnected regions.
+   The union counts overlap once; “combined area” should not be read as the
+   sum of the two areas. One common pixel suffices only at >0. Exact 0.2 and
+   0.5 do not pass their respective tests. An image passes if any area passes;
+   disconnected predictions are not pooled for detection (whole retained-mask
+   IoU is stored separately). There is no one-to-one assignment, greedy or
+   Hungarian, nor a unique credited prediction: every qualifying area is
+   credited independently; criterion-specific component FP counts are total
+   retained minus credited. Fragmentation is not itself penalized among
+   qualifying areas, but fragments can individually fail stricter criteria.
+   No retained prediction on a mass-positive image gives max area IoU 0,
+   false localization/presence flags and zero component FPs. Normal AUL
+   localization flags and mass Dice/IoU are null, with every retained area
+   unmatched; classification-only SMC rows retain presence/component counts
+   but have null annotation-dependent scores, not misses. AUL rejects mask
+   shape and pathology/reference presence mismatches.
+   Sources: analysis/predictions_dataset/build_predictions_dataset.py:188–218,
+   316–324,374–383,1040–1048,1074–1083,1085–1159,1161–1171.
+
+3. Centroid — formula and inclusive inequality verified; reference granularity
+   omitted. paper/paper.tex:206–212 agrees with Euclidean distance between
+   mean pixel coordinates and the divisor D = 2*sqrt(A/pi), in pixels. A is
+   the area of each 8-connected reference area, not the predicted area, a
+   radius, a physical/caliper diameter, or the entire reference when split.
+   For each retained predicted area, any reference area satisfying distance
+   <= factor*D qualifies it, with factors 0.25, 0.5 and 1.0. Equality passes;
+   no pixel overlap is required. The sweep explicitly divides distance by D
+   and compares with <=. There is no unique assignment here either; no
+   retained prediction gives no matches, and no reference area cannot match
+   (normal/unannotated row handling is as in item 2). Unlike centroid, IoU
+   uses the full reference mask. Sources: analysis/predictions_dataset/
+   build_predictions_dataset.py:57,221–245,1099–1116,1131–1159;
+   analysis/01_training_efficiency/noise_floor_analysis/noise_floor_analysis.py:94–132.
+
+   Proxy applicability (paper/paper.tex:121,127–135,246,280): the analysis
+   scores all seven criteria with the same retained-mask helpers against a
+   usable proxy. It rejects empty or mismatched proxy masks at evaluation.
+   The run-time external CSV evaluator itself emits only any-overlap and
+   centroid <=0.5/1.0 plus presence when a proxy exists; the report computes
+   all seven from saved predictions and proxies. In particular, HCC uses
+   archived caliper rows and masks; the Clean hemangioma proxy table uses
+   canonical Clean rows and saved masks. Line 280 is incomplete if read as
+   saying that archived logs alone supply all seven metrics for both cohorts.
+   Sources: analysis/06_external_validation/proxy_detection.py:53–95;
+   analysis/06_external_validation/detection_rates/detection_rates.py:155–185,
+   192–230; experiments/06_external_validation/external_validation_runner.py:212–274.
+
+4. >=3-of-5 votes — verified for the AUL size/pathology figure.
+   paper/paper.tex:240: each mass-positive test image gets one Boolean
+   any-overlap vote per Exp. 02 final fold model in the 588-image pool.
+   Exactly 3 passes; 0–2 fail; 4–5 pass. Missing/repeated folds, inconsistent
+   metadata, nonpositive/nonfinite area and missing/invalid flags are rejected
+   by the voting path; normal images are excluded by selection. This is an
+   image-level analysis summary, separate from Experiment 07 (paper/paper.tex:94,
+   181,303), where nnU-Net averages fold logits then takes argmax and the
+   resulting mask is scored with the shared evaluator. The 7-of-12 success
+   rule in line 303 concerns experiment outcomes, not detection votes.
+   Sources: analysis/02_data_efficiency/detection_rates_by_size/
+   detection_rates_by_size.py:48–70,206–232,275–288; experiment07/config.json:10,26;
+   experiment07/ensemble_runner.py:155,183–188; experiment07/ensemble_comparison.py:56–70,155–183.
+
+5. Agreement coverage — verified; spatial agreement — pair eligibility omitted.
+   paper/paper.tex:228 is correct for coverage: numerator is images with >=2
+   positive folds, and patients with >=1 such image, respectively; denominators
+   are all images and all patients in the corresponding group. Positive is
+   presence after filtering. Two flags qualify even when retained masks are
+   disjoint. Spatial agreement averages all unordered pairs of distinct
+   positive folds only (1, 3, 6 or 10 pairs for 2, 3, 4 or 5 positives) using
+   the full retained masks, including all retained areas. Negative folds
+   never enter a pair; with 0 or 1 positive, spatial IoU is null. Disjoint
+   positive masks give a valid zero; no empty/empty pair occurs. Each patient
+   is averaged over eligible images only, then eligible patient means are
+   summarized by median and inclusive/interpolated quartiles (one patient:
+   Q1=Q3=median). A nonempty group with no eligible images has zero coverage
+   and NA spatial agreement; an empty group has NA for both. No imputed
+   zeros for missing scores. Methods could otherwise be read as averaging
+   all ten fold pairs regardless of flags, or all images/patients regardless
+   of eligibility.
+   Sources: analysis/predictions_dataset/build_predictions_dataset.py:461–526
+   (same image/run family; duplicate folds or prediction paths and source,
+   dimension, area or flag inconsistencies rejected); analysis/06_external_validation/
+   detection_rates_by_patient/detection_rates_by_patient.py:193–223,270–291,321–337;
+   analysis/06_external_validation/detection_rates/detection_rates.py:37–79.
+
+6. Patient-weighted rate — manuscript formula verified for the reported analysis;
+   similarly named runner field computes a different statistic.
+   paper/paper.tex:123,224–230: for each fold, let n_p be the number of Clean
+   cohort images for patient p and k_fp the number with retained mass for fold
+   f. Patient-weighted = (1/P) * sum_p(k_fp/n_p), then equal mean of the five
+   fold rates. Per-image rate = sum_p(k_fp)/sum_p(n_p); any-image and all-image
+   replace the fraction with indicators of k_fp > 0 and k_fp == n_p,
+   respectively. A singleton contributes either 0 or 1 to each patient
+   statistic; mixed detections contribute their fraction (including half,
+   with no tie rule). Each analyzed patient has >=1 image by construction;
+   empty cohorts are rejected by summarize, while empty view bins print NA.
+   Counts join manifest case IDs and validate cohort coverage, consistent
+   patient/image metadata and complete, unique fold image sets; patients
+   without eligible Clean images are absent. Missing size does not exclude
+   a patient from overall HCC, but excludes them from the <=2.0 cm subgroup;
+   exactly 2.0 cm is included (paper/paper.tex:244). Fold dispersion is sample
+   SD, not a patient CI. Sources: analysis/06_external_validation/
+   detection_rates_by_patient/detection_rates_by_patient.py:58–139,226–274,280–291;
+   analysis/06_external_validation/detection_rates/detection_rates.py:37–89.
+
+   Discrepancy: experiments/06_external_validation/external_validation_runner.py:
+   300–308,330–348 stores “patient_weighted_rate” as the fraction of patients
+   with strictly more than half of images flagged (ties fail; helper returns
+   zero when empty, and empty cohort summaries omit the rate). That field is
+   not the rate at manuscript line 123. For patients with 1/1 and 1/4 flagged,
+   the manuscript rate is 0.625, per-image 0.400, any-image 1.000, all-image
+   0.500, and the runner's majority statistic 0.500. The same runner's
+   separate bootstrap does match paper/paper.tex:232: 2,000 draws of P patient
+   IDs with replacement per model, retaining each sampled patient's images
+   with multiplicity and recomputing the image-weighted fraction; percentile
+   limits, no interval if fewer than two patients. This does not bootstrap
+   the patient-weighted rate or a five-fold mean (runner:60,311–327,330–348).
+
+Read-only verification: .venv/bin/python -B passed focused synthetic checks
+for cutoff rounding, connectivity, inclusive retention, per-area IoU and
+strict ties, centroid equality and disconnected references, positive-fold
+pairing (including valid zero vs null), 2 vs 3 votes and missing folds, and
+the two patient-weighted definitions. Reaggregation of canonical snapshot
+eb8bd31e22f0 (paper/paper.tex:282) and the Clean patient manifest gave 421 HCC
+patients and 1,389 images per fold, 0.894024 per-image and 0.923370 patient-
+weighted. Exactly-four-image coverage/spatial summaries also reproduced:
+170/172 images, 43/43 patients, median 82.8% [57.6%, 89.5%]; for <=2 cm,
+31/32 images, 8/8 patients, median 68.4% [39.7%, 86.7%]. Saved comparison:
+analysis/06_external_validation/detection_rates_by_patient/
+detection_rates_by_patient.md:13,21,35.

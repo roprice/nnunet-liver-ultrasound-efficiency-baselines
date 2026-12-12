@@ -2,7 +2,7 @@
 
 This checklist records the checks performed before submission and public release.
 
-- **Commit audited:** TBD
+- **Commit audited:** `eb024a682adbf7faa643fe1aa2f76539af83bd07`
 - **Frozen prediction dataset:** `eb8bd31e22f0` (schema 5; dataset snapshot ID, not a Git commit)
 - **Submission tag:** `final-audit` (create after the audits)
 
@@ -10,10 +10,13 @@ Record the date, outcome, and evidence for each audit. Link to shareable evidenc
 
 ## 1. Clean-room reproduction
 
-- [ ] Start from a fresh clone of the version intended for release. Build a fresh environment from the saved package lists and record the Python version, OS, and system dependencies.
-- [ ] Verify the prediction snapshot and checksums. Confirm that a reviewer can obtain all required inputs, including any archived masks, logs, or telemetry not tracked in Git. Record missing inputs and path mismatches.
-- [ ] Run every in-scope analysis entry point from frozen inputs. Record commands, arguments, exit statuses, and output paths. Keep regenerated outputs separate from the committed reference outputs. Do not retrain models or rerun inference for this audit.
-- [ ] Compare each output with its committed reference. Classify it as **exact match**, **match after documented normalization**, **substantive mismatch**, or **blocked by a missing input**. Document comparison rules up front: ignore only non-result differences such as timestamps or paths, and use a stated tolerance for unrounded floats.
+Audit run: 2026-12-10 UTC. The follow-up figure commit is `a3e81eb`; the counts below describe the audited commit.
+
+- [x] Built a fresh environment from `experiment07/runs/pool588/environment_packages.txt`: Python 3.14.8, macOS 15.8.3 arm64, macOS SDK 15.5, system zoneinfo, and CPU-only plots with Matplotlib Agg. All 86 saved package pins matched; `pip check` passed.
+- [x] Verified snapshot `eb8bd31e22f0` (schema 5): the CSV and manifest matched the freeze tag byte for byte, and all 241 configuration counts matched (73,062 rows).
+- [x] Ran 30 analysis entry points (31 invocations, all exit 0) without retraining or inference. Regenerated outputs were separate from committed references. The [run log](audits/clean-room/runs.json) records commands, exit statuses, and paths.
+- [x] Compared 83 outputs: 62 exact, 13 normalized, 8 strict mismatches, 0 blocked with local inputs. See [per-file comparisons](audits/clean-room/comparisons.tsv) and [findings](audits/clean-room/findings.txt). Displayed values were compared exactly; unrounded floats used an absolute and relative tolerance of `1e-12`. Follow-up regenerated both Experiment 02 figures with the manuscript metrics and synchronized the paper PDFs byte for byte. The four provenance-only mismatches were accepted.
+- [ ] **Public reproduction pending the Zenodo upload and input access instructions.** The [archive manifest](audits/archive_manifest.tsv) identifies all locally read archive inputs and flags SMC-derived files and raw SMC images. Raw SMC images will not be redistributed; the affected panels need a documented route to the original data. Some runner outputs are archived under different paths: manual transfers land in `archives_staging/` before placement in `archives/`, Experiment 05 logs are read from `archives/05_prediction_efficiency/logs/`, and Experiment 07 regenerates into `experiment07/results/` for comparison with `experiment07/analysis/`.
 
 ## 2. Manuscript and Methods verification
 

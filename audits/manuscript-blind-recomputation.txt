@@ -1,0 +1,231 @@
+Independent blinded recomputation
+
+Inputs and methods
+  P: analysis/predictions_dataset/predictions_dataset.csv
+  M: archives/06_external_validation/clean/prepared/smc_lud_manifest.json
+  E: experiment07/analysis/ensemble_predictions.csv
+
+  Only P, M and E were used as inputs. No training or inference was run.
+  Presence uses the stored triage_detection_flag (any retained mass).
+  Internal baseline: P rows with experiment_name=data_efficiency,
+  evaluation_split=test, seed=42, checkpoint=final, training_set_size=588,
+  evaluation_unit=image. Calculate rates within pathology and fold, then
+  average the five fold rates equally. IoU>0 uses stored mass_iou > 0;
+  overlap sensitivity is reported for malignant, benign and both together.
+
+  External: use the same baseline selectors except evaluation_split=
+  external_clean. Join P.image_id to M.cases[].case and select manifest
+  subset=clean, class=HCC, pathology=malignant (also malignant in P).
+  Use the entire Clean evaluation cohort, with no additional manifest split
+  filter. Group by M.cases[].patient. Image weighting gives each image equal
+  weight within a fold; patient weighting averages each patient's flagged
+  fraction within a fold. Average the five fold rates equally for each.
+  For patients with exactly four images in the Clean HCC cohort, count a
+  patient once within a fold if at least one of those images is flagged.
+
+  Ensemble: compare E rows with experiment_name=ensemble_ablation and
+  the same internal split/seed/checkpoint/unit selectors, for training pools
+  74, 147, 294 and 588, to matching P fold means. Each ensemble pool has one
+  decision per held-out image. Compare rates separately for malignant,
+  benign and normal. Strict improvement means higher malignant or benign
+  sensitivity or lower normal flagged fraction; ties do not count. The
+  IoU>0 alternative changes the lesion endpoint for both arms and keeps the
+  normal presence endpoint unchanged, since normals have no reference mass.
+
+Results
+
+Internal pool 588 (folds 0, 1, 2, 3, 4):
+Malignant presence sensitivity: 83/87 84/87 82/87 83/87 84/87; mean 416/435 (95.63218391%)
+Normal flagged fraction: 3/20 5/20 5/20 1/20 1/20; mean 3/20 (15.00000000%)
+malignant IoU>0 sensitivity: 83/87 83/87 80/87 81/87 82/87; mean 409/435 (94.02298851%)
+benign IoU>0 sensitivity: 26/40 26/40 27/40 26/40 28/40; mean 133/200 (66.50000000%)
+malignant + benign IoU>0 sensitivity: 109/127 109/127 107/127 107/127 110/127; mean 542/635 (85.35433071%)
+
+External Clean HCC (1389 images, 421 patients per fold):
+Image-weighted presence: 1250/1389 1225/1389 1232/1389 1236/1389 1266/1389; mean 6209/6945 (89.40244780%)
+Patient-weighted presence, folds 0-4: 110235061619/118638439920 (92.91681658%); 451995266/494326833 (91.43652252%); 109112777359/118638439920 (91.97084641%); 27040521901/29659609980 (91.16951275%); 1396839371/1482980499 (94.19135126%)
+Patient-weighted presence, mean: 21066766927/22815084600 (92.33700991%)
+At least one flagged image, exactly four images per patient: 43/43 43/43 43/43 43/43 43/43; mean 1/1 (100.00000000%)
+
+Ensemble presence (preregistered tally): pool | pathology | baseline folds 0-4 | baseline mean | ensemble | verdict
+74 | malignant | 69/87 82/87 82/87 76/87 86/87 | 79/87 (90.80459770%) | 77/87 (88.50574713%) | worsens
+74 | benign | 19/40 26/40 27/40 22/40 31/40 | 5/8 (62.50000000%) | 21/40 (52.50000000%) | worsens
+74 | normal | 4/20 6/20 9/20 6/20 8/20 | 33/100 (33.00000000%) | 2/20 (10.00000000%) | improves
+147 | malignant | 76/87 78/87 74/87 77/87 78/87 | 383/435 (88.04597701%) | 76/87 (87.35632184%) | worsens
+147 | benign | 21/40 27/40 21/40 22/40 25/40 | 29/50 (58.00000000%) | 21/40 (52.50000000%) | worsens
+147 | normal | 6/20 4/20 6/20 5/20 6/20 | 27/100 (27.00000000%) | 5/20 (25.00000000%) | improves
+294 | malignant | 79/87 80/87 79/87 79/87 81/87 | 398/435 (91.49425287%) | 80/87 (91.95402299%) | improves
+294 | benign | 25/40 23/40 22/40 24/40 25/40 | 119/200 (59.50000000%) | 22/40 (55.00000000%) | worsens
+294 | normal | 5/20 5/20 3/20 5/20 2/20 | 1/5 (20.00000000%) | 2/20 (10.00000000%) | improves
+588 | malignant | 83/87 84/87 82/87 83/87 84/87 | 416/435 (95.63218391%) | 82/87 (94.25287356%) | worsens
+588 | benign | 28/40 29/40 30/40 29/40 29/40 | 29/40 (72.50000000%) | 27/40 (67.50000000%) | worsens
+588 | normal | 3/20 5/20 5/20 1/20 1/20 | 3/20 (15.00000000%) | 3/20 (15.00000000%) | ties
+Strict improvement: 4/12; worse: 7; ties: 1.
+
+Ensemble IoU>0 alternative for lesions: pool | pathology | baseline folds 0-4 | baseline mean | ensemble | verdict
+74 | malignant | 66/87 77/87 77/87 71/87 79/87 | 74/87 (85.05747126%) | 74/87 (85.05747126%) | ties
+74 | benign | 12/40 17/40 12/40 14/40 22/40 | 77/200 (38.50000000%) | 11/40 (27.50000000%) | worsens
+74 | normal | 4/20 6/20 9/20 6/20 8/20 | 33/100 (33.00000000%) | 2/20 (10.00000000%) | improves
+147 | malignant | 74/87 73/87 72/87 73/87 73/87 | 73/87 (83.90804598%) | 74/87 (85.05747126%) | improves
+147 | benign | 16/40 22/40 18/40 17/40 21/40 | 47/100 (47.00000000%) | 19/40 (47.50000000%) | improves
+147 | normal | 6/20 4/20 6/20 5/20 6/20 | 27/100 (27.00000000%) | 5/20 (25.00000000%) | improves
+294 | malignant | 75/87 78/87 78/87 78/87 78/87 | 129/145 (88.96551724%) | 76/87 (87.35632184%) | worsens
+294 | benign | 20/40 22/40 21/40 22/40 23/40 | 27/50 (54.00000000%) | 21/40 (52.50000000%) | worsens
+294 | normal | 5/20 5/20 3/20 5/20 2/20 | 1/5 (20.00000000%) | 2/20 (10.00000000%) | improves
+588 | malignant | 83/87 83/87 80/87 81/87 82/87 | 409/435 (94.02298851%) | 82/87 (94.25287356%) | improves
+588 | benign | 26/40 26/40 27/40 26/40 28/40 | 133/200 (66.50000000%) | 26/40 (65.00000000%) | worsens
+588 | normal | 3/20 5/20 5/20 1/20 1/20 | 3/20 (15.00000000%) | 3/20 (15.00000000%) | ties
+Strict improvement: 6/12; worse: 4; ties: 2.
+
+Reproduce from the repository root (Python 3 standard library):
+  python3 -c 'from pathlib import Path; lines=Path("audits/manuscript-blind-recomputation.txt").read_text().splitlines(); exec("\n".join(lines[lines.index("BEGIN PYTHON")+1:lines.index("END PYTHON")]))'
+
+BEGIN PYTHON
+import csv
+import json
+from collections import defaultdict
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+
+P = Path('analysis/predictions_dataset/predictions_dataset.csv')
+M = Path('archives/06_external_validation/clean/prepared/smc_lud_manifest.json')
+E = Path('experiment07/analysis/ensemble_predictions.csv')
+folds = tuple(map(str, range(5)))
+pools = ('74', '147', '294', '588')
+groups = ('malignant', 'benign', 'normal')
+
+
+def selected(path, family, splits):
+    with path.open(newline='', encoding='utf-8') as source:
+        return [r for r in csv.DictReader(source)
+                if r['experiment_name'] == family
+                and r['evaluation_split'] in splits
+                and r['training_set_size'] in pools
+                and r['seed'] == '42' and r['checkpoint'] == 'final'
+                and r['evaluation_unit'] == 'image']
+
+
+def presence(row):
+    flag = {'True': True, 'False': False}[row['triage_detection_flag']]
+    assert flag == (int(row['predicted_mass_area_retained_px']) > 0)
+    return flag
+
+
+def overlap(row):
+    return Decimal(row['mass_iou']) > 0
+
+
+def count(rows, event):
+    return sum(event(row) for row in rows), len(rows)
+
+
+def mean(items):
+    items = list(items)
+    return sum(items, Fraction(0)) / len(items)
+
+
+def ratio_text(rate):
+    return f'{rate.numerator}/{rate.denominator}'
+
+
+def show(rate):
+    return f'{ratio_text(rate)} ({float(100 * rate):.8f}%)'
+
+
+def show_counts(pairs):
+    return ' '.join(f'{n}/{d}' for n, d in pairs)
+
+
+def fold_report(label, pairs):
+    print(f'{label}: {show_counts(pairs)}; mean {show(mean(Fraction(*p) for p in pairs))}')
+
+
+def ids(rows):
+    result = {r['image_id']: r['pathology'] for r in rows}
+    assert len(result) == len(rows)
+    return result
+
+
+pred = selected(P, 'data_efficiency', ('test', 'external_clean'))
+ensemble = selected(E, 'ensemble_ablation', ('test',))
+assert {r['training_set_size'] for r in ensemble} == set(pools)
+assert {r['fold'] for r in ensemble} == {''}
+baseline = defaultdict(list)
+ens = defaultdict(list)
+for row in pred:
+    if row['evaluation_split'] == 'test':
+        baseline[row['training_set_size'], row['fold']].append(row)
+for row in ensemble:
+    ens[row['training_set_size']].append(row)
+assert set(baseline) == {(pool, f) for pool in pools for f in folds}
+held_out = ids(ens['588'])
+assert set(held_out.values()) == set(groups)
+for pool in pools:
+    assert ids(ens[pool]) == held_out
+    for f in folds:
+        assert ids(baseline[pool, f]) == held_out
+
+
+def baseline_counts(pool, pathologies, event):
+    return [count([r for r in baseline[pool, f] if r['pathology'] in pathologies], event)
+            for f in folds]
+
+
+print('Internal pool 588 (folds 0, 1, 2, 3, 4):')
+fold_report('Malignant presence sensitivity', baseline_counts('588', ('malignant',), presence))
+fold_report('Normal flagged fraction', baseline_counts('588', ('normal',), presence))
+for pathologies in [('malignant',), ('benign',), ('malignant', 'benign')]:
+    fold_report(f'{" + ".join(pathologies)} IoU>0 sensitivity',
+                baseline_counts('588', pathologies, overlap))
+
+manifest = json.loads(M.read_text(encoding='utf-8'))['cases']
+clean = {case['case']: case for case in manifest if case['subset'] == 'clean'}
+assert len(clean) == sum(case['subset'] == 'clean' for case in manifest)
+hcc = {key: case['patient'] for key, case in clean.items()
+       if case['class'] == 'HCC' and case['pathology'] == 'malignant'}
+external = defaultdict(list)
+for row in pred:
+    if row['evaluation_split'] == 'external_clean' and row['training_set_size'] == '588':
+        external[row['fold']].append(row)
+assert set(external) == set(folds)
+image_counts, patient_means, four_counts = [], [], []
+for f in folds:
+    assert ids(external[f]) == {key: case['pathology'] for key, case in clean.items()}
+    hcc_rows = [r for r in external[f] if r['image_id'] in hcc and r['pathology'] == 'malignant']
+    image_counts.append(count(hcc_rows, presence))
+    patients = defaultdict(list)
+    for row in hcc_rows:
+        patients[hcc[row['image_id']]].append(presence(row))
+    patient_means.append(mean(Fraction(sum(flags), len(flags)) for flags in patients.values()))
+    four = [flags for flags in patients.values() if len(flags) == 4]
+    four_counts.append((sum(map(any, four)), len(four)))
+print(f'External Clean HCC ({len(hcc)} images, {len(set(hcc.values()))} patients per fold):')
+fold_report('Image-weighted presence', image_counts)
+print('Patient-weighted presence, folds 0-4:', '; '.join(map(show, patient_means)))
+print('Patient-weighted presence, mean:', show(mean(patient_means)))
+fold_report('At least one flagged image, exactly four images per patient', four_counts)
+
+
+def ensemble_report(lesion_event, label):
+    tally = defaultdict(int)
+    print(f'Ensemble {label}: pool | pathology | baseline folds 0-4 | baseline mean | ensemble | verdict')
+    for pool in pools:
+        for pathology in groups:
+            event = presence if pathology == 'normal' else lesion_event
+            pairs = baseline_counts(pool, (pathology,), event)
+            baseline_mean = mean(Fraction(*p) for p in pairs)
+            pair = count([r for r in ens[pool] if r['pathology'] == pathology], event)
+            ens_rate = Fraction(*pair)
+            delta = (ens_rate - baseline_mean) * (-1 if pathology == 'normal' else 1)
+            verdict = 'improves' if delta > 0 else 'worsens' if delta < 0 else 'ties'
+            tally[verdict] += 1
+            print(f'{pool} | {pathology} | {show_counts(pairs)} | {show(baseline_mean)} | '
+                  f'{show_counts([pair])} ({float(100 * ens_rate):.8f}%) | {verdict}')
+    print(f'Strict improvement: {tally["improves"]}/12; '
+          f'worse: {tally["worsens"]}; ties: {tally["ties"]}.')
+
+
+ensemble_report(presence, 'presence (preregistered tally)')
+ensemble_report(overlap, 'IoU>0 alternative for lesions')
+END PYTHON

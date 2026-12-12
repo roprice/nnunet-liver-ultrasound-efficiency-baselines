@@ -1,0 +1,113 @@
+Blinded internal-test ensemble recomputation
+
+Result: 5 of 12 comparisons improved; the predefined majority threshold of 7 was not met.
+
+Filters: image-level internal test (evaluation_split=test), seed 42, final
+checkpoint, pools 588/294/147/74; baseline family data_efficiency and
+ensemble family ensemble_ablation. Each fold and ensemble has the same
+image IDs and pathology labels within its pool (87 malignant, 20 normal;
+benign images do not enter either rate).
+
+Malignant detection uses the saved presence (triage), strict IoU > 0, and
+strict IoU > 0.2 flags. Normal flagging uses the saved triage flag for all
+three endpoints. Baseline rates are arithmetic means of the five fold rates
+(folds 0 through 4); ensemble rates are computed once. Net gain is
+(ensemble detection - ensemble normal fraction) minus
+(baseline detection - baseline normal fraction). Improvement requires
+detection change >= 0 and net gain >= 3/100, both checked exactly.
+
+Calculations (counts followed by exact rates; fold counts in order 0–4):
+
+Pool 588: normal triage baseline 3/20,5/20,5/20,1/20,1/20 -> 3/20; ensemble 3/20 -> 3/20
+  presence: detection baseline 83/87,84/87,82/87,83/87,84/87 -> 416/435; ensemble 82/87 -> 82/87; detection change -2/145; net gain -2/145; improved no
+  IoU>0: detection baseline 83/87,83/87,80/87,81/87,82/87 -> 409/435; ensemble 82/87 -> 82/87; detection change 1/435; net gain 1/435; improved no
+  IoU>0.2: detection baseline 77/87,79/87,77/87,78/87,80/87 -> 391/435; ensemble 79/87 -> 79/87; detection change 4/435; net gain 4/435; improved no
+Pool 294: normal triage baseline 5/20,5/20,3/20,5/20,2/20 -> 1/5; ensemble 2/20 -> 1/10
+  presence: detection baseline 79/87,80/87,79/87,79/87,81/87 -> 398/435; ensemble 80/87 -> 80/87; detection change 2/435; net gain 91/870; improved yes
+  IoU>0: detection baseline 75/87,78/87,78/87,78/87,78/87 -> 129/145; ensemble 76/87 -> 76/87; detection change -7/435; net gain 73/870; improved no
+  IoU>0.2: detection baseline 69/87,70/87,74/87,69/87,68/87 -> 70/87; ensemble 69/87 -> 23/29; detection change -1/87; net gain 77/870; improved no
+Pool 147: normal triage baseline 6/20,4/20,6/20,5/20,6/20 -> 27/100; ensemble 5/20 -> 1/4
+  presence: detection baseline 76/87,78/87,74/87,77/87,78/87 -> 383/435; ensemble 76/87 -> 76/87; detection change -1/145; net gain 19/1450; improved no
+  IoU>0: detection baseline 74/87,73/87,72/87,73/87,73/87 -> 73/87; ensemble 74/87 -> 74/87; detection change 1/87; net gain 137/4350; improved yes
+  IoU>0.2: detection baseline 61/87,66/87,70/87,61/87,67/87 -> 65/87; ensemble 68/87 -> 68/87; detection change 1/29; net gain 79/1450; improved yes
+Pool 74: normal triage baseline 4/20,6/20,9/20,6/20,8/20 -> 33/100; ensemble 2/20 -> 1/10
+  presence: detection baseline 69/87,82/87,82/87,76/87,86/87 -> 79/87; ensemble 77/87 -> 77/87; detection change -2/87; net gain 1801/8700; improved no
+  IoU>0: detection baseline 66/87,77/87,77/87,71/87,79/87 -> 74/87; ensemble 74/87 -> 74/87; detection change 0; net gain 23/100; improved yes
+  IoU>0.2: detection baseline 48/87,54/87,55/87,47/87,60/87 -> 88/145; ensemble 54/87 -> 18/29; detection change 2/145; net gain 707/2900; improved yes
+Improved: 5/12; majority threshold 7: not met.
+
+Reproduce from the repository root (Python 3 standard library only):
+
+python3 - <<'PY'
+import csv
+from collections import defaultdict
+from fractions import Fraction
+
+pools = ('588', '294', '147', '74')
+folds = ('0', '1', '2', '3', '4')
+endpoints = (
+    ('presence', 'triage_detection_flag'),
+    ('IoU>0', 'overlap_detection_iou_00_flag'),
+    ('IoU>0.2', 'overlap_detection_iou_02_flag'),
+)
+triage = endpoints[0][1]
+
+def load(path, family, expected_folds):
+    groups = defaultdict(dict)
+    with open(path, newline='', encoding='utf-8') as source:
+        for row in csv.DictReader(source):
+            pool = row['training_set_size']
+            if (row['experiment_name'], row['evaluation_split'], row['seed'],
+                row['checkpoint'], row['evaluation_unit']) != (
+                    family, 'test', '42', 'final', 'image') or pool not in pools:
+                continue
+            group = groups[pool, row['fold']]
+            image = row['image_id']
+            assert image and image not in group, (pool, row['fold'], image)
+            group[image] = row
+    assert set(groups) == {(p, f) for p in pools for f in expected_folds}
+    return groups
+
+def cohort(group):
+    return {image: row['pathology'] for image, row in group.items()}
+
+def count(group, pathology, flag):
+    values = [row[flag] for row in group.values() if row['pathology'] == pathology]
+    assert values and set(values) <= {'True', 'False'}, (pathology, flag)
+    return values.count('True'), len(values)
+
+def mean_rate(counts):
+    return sum(Fraction(k, n) for k, n in counts) / len(counts)
+
+def counts_text(counts):
+    return ','.join(f'{k}/{n}' for k, n in counts)
+
+baseline = load('analysis/predictions_dataset/predictions_dataset.csv',
+                'data_efficiency', folds)
+ensemble = load('experiment07/analysis/ensemble_predictions.csv',
+                'ensemble_ablation', ('',))
+threshold = Fraction('0.03')
+majority = 7
+improved = 0
+for pool in pools:
+    bg = [baseline[pool, f] for f in folds]
+    eg = ensemble[pool, '']
+    assert all(cohort(group) == cohort(eg) for group in bg), pool
+    bn = [count(group, 'normal', triage) for group in bg]
+    en = [count(eg, 'normal', triage)]
+    bnr, enr = mean_rate(bn), mean_rate(en)
+    print(f'Pool {pool}: normal triage baseline {counts_text(bn)} -> {bnr}; '
+          f'ensemble {counts_text(en)} -> {enr}')
+    for name, flag in endpoints:
+        bd = [count(group, 'malignant', flag) for group in bg]
+        ed = [count(eg, 'malignant', flag)]
+        bdr, edr = mean_rate(bd), mean_rate(ed)
+        delta = (edr - enr) - (bdr - bnr)
+        passed = edr >= bdr and delta >= threshold
+        improved += passed
+        print(f'  {name}: detection baseline {counts_text(bd)} -> {bdr}; '
+              f'ensemble {counts_text(ed)} -> {edr}; detection change {edr-bdr}; '
+              f'net gain {delta}; improved {"yes" if passed else "no"}')
+print(f'Improved: {improved}/{len(pools)*len(endpoints)}; '
+      f'majority threshold {majority}: {"met" if improved >= majority else "not met"}.')
+PY

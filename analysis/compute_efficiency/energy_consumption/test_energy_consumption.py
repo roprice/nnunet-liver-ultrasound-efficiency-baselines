@@ -10,11 +10,11 @@ import energy_consumption as energy
 
 
 class TraceTests(unittest.TestCase):
-    def read_trace(self, rows, max_gap=2.0):
+    def read_trace(self, rows, max_gap=2.0, **kwargs):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "trace.csv"
             path.write_text("timestamp, index, power.draw [W]\n" + "\n".join(rows) + "\n")
-            return energy.read_trace(path, timezone.utc, max_gap)
+            return energy.read_trace(path, timezone.utc, max_gap, **kwargs)
 
     def test_actual_interval_trapezoids_and_no_endpoint_extrapolation(self):
         trace = self.read_trace([
@@ -40,6 +40,15 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(trace["gap_seconds"], 60)
         self.assertEqual(trace["gaps"][0]["reason"], "sampling_gap")
         self.assertAlmostEqual(trace["coverage_pct"], 100 * 2 / 62)
+
+    def test_workload_excludes_boundary_crossings_stoppages_and_gaps(self):
+        windows = [(energy.utc_time(f"2026-10-01T00:00:{a}Z"), energy.utc_time(f"2026-10-01T00:00:{b}Z"))
+                   for a, b in (("00.500", "02"), ("03", "09"))]
+        trace = self.read_trace([f"2026/10/01 00:00:{s:02d}.000, 0, 100 W" for s in (0, 1, 2, 3, 4, 8, 9)],
+                                workload_windows=windows)
+        self.assertEqual(trace["observed_seconds"], 5)
+        self.assertEqual(trace["workload"]["observed_seconds"], 3)
+        self.assertAlmostEqual(trace["workload"]["gpu_kwh"], 300 / 3_600_000)
 
     def test_rejected_row_is_preserved_and_breaks_adjacency(self):
         for bad_row in (
@@ -161,12 +170,21 @@ class ArchivedEnergyTests(unittest.TestCase):
     def setUpClass(cls):
         cls.summary = energy.build_summary()
 
-    def test_reproduces_paper_totals_without_using_paper_as_input(self):
+    def test_reproduces_full_recording_totals(self):
         self.assertEqual([f"{row['gpu_kwh']:.3f}" for row in self.summary["experiments"]],
                          ["17.198", "6.581", "2.653", "1.846"])
         self.assertEqual(f"{self.summary['totals']['gpu_kwh']:.3f}", "28.278")
         self.assertEqual(self.summary["totals"]["gpu_kwh"],
                          sum(row["gpu_kwh"] for row in self.summary["experiments"]))
+
+    def test_reproduces_manuscript_workload_totals_without_using_paper_as_input(self):
+        workloads = [row["workload"] for row in self.summary["experiments"]]
+        self.assertEqual([f"{row['gpu_kwh']:.3f}" for row in workloads],
+                         ["17.146", "6.290", "2.592", "1.803"])
+        self.assertEqual([len(row["windows_utc"]) for row in workloads], [1, 2, 1, 2])
+        totals = self.summary["manuscript_workload"]["totals"]
+        self.assertEqual([f"{totals[key]:.3f}" for key in ("gpu_kwh", "gpu_co2_kg", "pue_adjusted_co2_kg")],
+                         ["27.832", "0.724", "0.880"])
 
     def test_experiment02_outage_is_auditable(self):
         row = self.summary["experiments"][1]
